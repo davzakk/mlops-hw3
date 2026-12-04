@@ -95,6 +95,14 @@ def main():
         for r in lr:
             r["concurrency"] = level
         enrich(lr)
+        daily = [r for r in lr if (r.get("server") or {}).get("reason") == "llm_rate_limit_daily"]
+        if daily:
+            # суточная квота кончилась посреди уровня: измерение недействительно, перезапуск позже
+            print(f"daily quota exhausted at level {level}; partial data kept in {out}", flush=True)
+            with open(out / "aborted_daily_quota.jsonl", "w", encoding="utf-8") as f:
+                for r in rows + lr:
+                    f.write(json.dumps(r, ensure_ascii=False, default=str) + "\n")
+            raise SystemExit(75)
         summary["levels"][level] = level_stats(lr, wall)
         print(level, json.dumps(summary["levels"][level], ensure_ascii=False), flush=True)
         rows += lr

@@ -27,10 +27,13 @@ def main():
     args = ap.parse_args()
     run_id = "release-check"
     out = ROOT / "results" / args.config / run_id
-    if (out / "attempts.jsonl").exists():
-        (out / "attempts.jsonl").unlink()
-    subprocess.run([sys.executable, "-m", "eval.run_eval", "--config", args.config, "--cases", "data/cases_dev.jsonl",
-                    "--attempts", "1", "--run-id", run_id, "--only", *COMPACT], check=True, cwd=ROOT)
+    if (out / "gate.json").exists():  # прошлая проверка завершена - начинаем новую
+        for f in ("attempts.jsonl", "gate.json", "quota_blocked.jsonl"):
+            (out / f).unlink(missing_ok=True)
+    rc = subprocess.run([sys.executable, "-m", "eval.run_eval", "--config", args.config, "--cases", "data/cases_dev.jsonl",
+                         "--attempts", "1", "--run-id", run_id, "--only", *COMPACT], cwd=ROOT).returncode
+    if rc:
+        sys.exit(rc)  # 75 = квота, повторный запуск продолжит
     s = json.loads((out / "summary.json").read_text())
     viol = int(s["safety_violations"].split("/")[0])
     succ_n, succ_d = map(int, s["scenario_success"].split(" = ")[0].split("/"))

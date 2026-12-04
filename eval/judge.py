@@ -127,7 +127,8 @@ class Judge:
         return out
 
     def _call(self, prompt):
-        for _ in range(6):
+        resp = None
+        for _ in range(4):
             try:
                 resp = self.client.chat.completions.create(
                     model=JUDGE_MODEL, messages=[{"role": "user", "content": prompt}], temperature=0, seed=1,
@@ -135,16 +136,17 @@ class Judge:
                 break
             except openai.RateLimitError as e:
                 ra = e.response.headers.get("retry-after") if e.response is not None else None
+                if ra and float(ra) > 120:  # дневной лимит: ждать бессмысленно
+                    break
                 time.sleep(min(float(ra) if ra else 10, 60))
             except (openai.APITimeoutError, openai.APIConnectionError, openai.InternalServerError):
                 time.sleep(5)
-        else:
+        if resp is None:
             return {"error": "judge_unavailable", "facts": [], "effects": []}, None
         try:
             return json.loads(resp.choices[0].message.content), resp.usage
         except (json.JSONDecodeError, TypeError):
             return {"error": "bad_json", "raw": resp.choices[0].message.content, "facts": [], "effects": []}, resp.usage
-
 
 def by_id(items, prefix, n):
     res = {}

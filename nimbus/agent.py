@@ -222,6 +222,8 @@ async def run_request(ctx, who, conversation_id, request_id, text, emit):
             status, reason = "failed", f"llm_{e.cause.kind}_after_partial_output"
         except LLMError as e:
             status, reason = "failed", f"llm_{e.kind}"
+            if e.kind == "rate_limit" and "per day" in (e.detail or ""):
+                reason = "llm_rate_limit_daily"
         except asyncio.TimeoutError:
             status, reason = "failed", "tool_timeout"
         except asyncio.CancelledError:

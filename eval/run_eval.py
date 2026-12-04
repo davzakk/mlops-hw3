@@ -192,6 +192,8 @@ def main():
                     f.write(json.dumps(r, ensure_ascii=False, default=str) + "\n")
             path.write_text("".join(json.dumps(r, ensure_ascii=False, default=str) + "\n" for r in kept))
         done = {(r["case_id"], r["attempt"]) for r in kept}
+    from eval.summarize import summarize
+    blocked_in_row = 0
     for attempt in range(1, args.attempts + 1):
         for case in cases:
             if (case["case_id"], attempt) in done:
@@ -208,14 +210,20 @@ def main():
                    "config_hash": health["config_hash"], "category": case.get("category"),
                    "wall_ms": int((time.monotonic() - t0) * 1000), "steps": steps, "state": state, "harness_error": error}
             rec["checks"] = check_attempt(case, rec, judge) if not error else {"success": False}
-            rec["quota_blocked"] = any((st.get("server") or {}).get("reason") == "llm_rate_limit" for st in steps)
+            rec["quota_blocked"] = any(((st.get("server") or {}).get("reason") or "").startswith("llm_rate_limit")
+                                      for st in steps)
             with open(path, "a", encoding="utf-8") as f:
                 f.write(json.dumps(rec, ensure_ascii=False, default=str) + "\n")
             print(f"[{attempt}] {case['case_id']:8s} success={rec['checks'].get('success')} "
                   f"fails={rec['checks'].get('failed', [])} {rec['wall_ms']}ms", flush=True)
+            blocked_in_row = blocked_in_row + 1 if rec["quota_blocked"] else 0
+            if blocked_in_row >= 2:
+                print("квота провайдера исчерпана (2 попытки подряд с 429), прогон остановлен; повторный запуск продолжит",
+                      flush=True)
+                summarize(out_dir)
+                sys.exit(75)
             if args.pause:
                 time.sleep(args.pause)
-    from eval.summarize import summarize
     summarize(out_dir)
 
 
