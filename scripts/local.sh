@@ -7,7 +7,10 @@ ROOT=$(pwd)
 VENV=${VENV:-.venv}
 PY="$VENV/bin/python"
 mkdir -p var/run var/log
+_CFG=${AGENT_CONFIG:-}
 set -a; [ -f .env ] && . ./.env; set +a
+# конфигурация из вызова (make switch CONFIG=...) важнее значения по умолчанию в .env
+[ -n "$_CFG" ] && export AGENT_CONFIG=$_CFG
 PGBIN=$("$PY" -c "import pgserver,os;print(os.path.dirname(pgserver.__file__))")/pginstall/bin
 PGPORT=${PGPORT:-5433}
 
