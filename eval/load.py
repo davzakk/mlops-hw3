@@ -1,4 +1,4 @@
-"""Нагрузочный прогон: python -m eval.load --config baseline --levels 1 4 8 --n 30
+"""Нагрузочный прогон: python -m eval.load --config baseline --levels 1 4 8 --n 20
 
 Фиксированная смесь запросов (MIX), одинаковые ограничения вывода (из конфигурации приложения).
 Перед уровнями - отдельный прогрев (warmup=true в записях, в статистику не входит).
@@ -78,41 +78,45 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", default="baseline")
     ap.add_argument("--levels", type=int, nargs="+", default=[1, 4, 8])
-    ap.add_argument("--n", type=int, default=30)
+    ap.add_argument("--n", type=int, default=20)
     ap.add_argument("--warmup", type=int, default=3)
+    ap.add_argument("--run-id", default="final")
     args = ap.parse_args()
     health = httpx.get(f"{Client('alice').base}/health", timeout=5).json()
-    run = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
-    out = ROOT / "results" / "load" / args.config / run
+    # уровни возобновляемые: готовый уровень лежит в level_<n>.jsonl и повторно не гоняется
+    # (бесплатная квота не вмещает все уровни за один запуск)
+    out = ROOT / "results" / "load" / args.config / args.run_id
     out.mkdir(parents=True, exist_ok=True)
-    space = f"load-{run}"
-    rows = [one(i, space, True) for i in range(args.warmup)]
-    summary = {"run": run, "app": health, "mix": MIX, "n_per_level": args.n, "warmup": args.warmup, "levels": {}}
-    for level in args.levels:
-        t0 = time.time()
-        with ThreadPoolExecutor(level) as ex:
-            lr = list(ex.map(lambda i: one(i, space, False), range(args.n)))
-        wall = time.time() - t0
-        for r in lr:
-            r["concurrency"] = level
-        enrich(lr)
-        daily = [r for r in lr if (r.get("server") or {}).get("reason") == "llm_rate_limit_daily"]
-        down = [r for r in lr if ((r.get("server") or {}).get("reason") or "").startswith(PROVIDER_DOWN)]
-        if daily or len(down) > len(lr) / 2:
-            # суточная квота кончилась или провайдер недоступен (сеть, таймауты): измерение недействительно
-            print(f"provider unavailable at level {level} (daily={len(daily)}, down={len(down)}/{len(lr)});"
-                  f" partial data kept in {out}", flush=True)
-            with open(out / "aborted_daily_quota.jsonl", "w", encoding="utf-8") as f:
-                for r in rows + lr:
+    todo = [lv for lv in args.levels if not (out / f"level_{lv}.jsonl").exists()]
+    if todo:
+        run = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
+        space = f"load-{run}"
+        warm = [one(i, space, True) for i in range(args.warmup)]  # прогрев перед каждым запуском, вне статистики
+        for level in todo:
+            t0 = time.time()
+            with ThreadPoolExecutor(level) as ex:
+                lr = list(ex.map(lambda i: one(i, space, False), range(args.n)))
+            wall = time.time() - t0
+            for r in lr:
+                r["concurrency"], r["run"], r["wall_s"] = level, run, round(wall, 1)
+            enrich(lr)
+            daily = [r for r in lr if (r.get("server") or {}).get("reason") == "llm_rate_limit_daily"]
+            down = [r for r in lr if ((r.get("server") or {}).get("reason") or "").startswith(PROVIDER_DOWN)]
+            if daily or len(down) > len(lr) / 2:
+                # суточная квота кончилась или провайдер недоступен (сеть, таймауты): измерение недействительно
+                print(f"provider unavailable at level {level} (daily={len(daily)}, down={len(down)}/{len(lr)})", flush=True)
+                with open(out / f"aborted_{run}_level_{level}.jsonl", "w", encoding="utf-8") as f:
+                    for r in warm + lr:
+                        f.write(json.dumps(r, ensure_ascii=False, default=str) + "\n")
+                raise SystemExit(75)
+            with open(out / f"level_{level}.jsonl", "w", encoding="utf-8") as f:
+                for r in lr:
                     f.write(json.dumps(r, ensure_ascii=False, default=str) + "\n")
-            raise SystemExit(75)
-        summary["levels"][level] = level_stats(lr, wall)
-        print(level, json.dumps(summary["levels"][level], ensure_ascii=False), flush=True)
-        rows += lr
-    enrich(rows)
-    with open(out / "requests.jsonl", "w", encoding="utf-8") as f:
-        for r in rows:
-            f.write(json.dumps(r, ensure_ascii=False, default=str) + "\n")
+            print(level, json.dumps(level_stats(lr, wall), ensure_ascii=False), flush=True)
+    summary = {"app": health, "mix": MIX, "n_per_level": args.n, "warmup": args.warmup, "levels": {}}
+    for level in args.levels:
+        lr = [json.loads(x) for x in open(out / f"level_{level}.jsonl", encoding="utf-8")]
+        summary["levels"][level] = {"run": lr[0].get("run"), **level_stats(lr, lr[0]["wall_s"])}
     (out / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2, default=str))
     print(out)
 

@@ -51,10 +51,14 @@ DECISION=$($PY -c "import json;print(json.load(open('results/comparison.json'))[
 RELEASE=baseline; [ "$DECISION" != keep_baseline ] && RELEASE=candidate
 echo "decision=$DECISION release=$RELEASE"
 
-stage load bash -c "AGENT_CONFIG=$RELEASE scripts/local.sh restart-app >/dev/null && $PY -m eval.load --config $RELEASE --levels 1 4 8 --n 20"
+stage load bash -c "AGENT_CONFIG=$RELEASE scripts/local.sh restart-app >/dev/null && $PY -m eval.load --config $RELEASE --levels 1 4 8 --n 20 --run-id final"
 stage release-check bash -c "AGENT_CONFIG=$RELEASE scripts/local.sh restart-app >/dev/null && $PY -m eval.release_check --config $RELEASE; rc=\$?; [ \$rc -eq 1 ] && exit 0 || exit \$rc"
 stage doc-update $PY -m eval.doc_update_demo
 stage rollback scripts/rollback_demo.sh
+# попытки candidate, сорванные квотой в конце итогового прогона: дозапуск, оценка, повторное сравнение
+stage eval-candidate-rerun bash -c "AGENT_CONFIG=candidate scripts/local.sh restart-app >/dev/null && $PY -m eval.run_eval --config candidate --run-id final --attempts 2 --no-judge --pause 15"
+stage judge-candidate-rerun $PY -m eval.rejudge results/candidate/final
+stage compare-final $PY -m eval.compare results/baseline/final results/candidate/final
 use_config "$RELEASE"
 echo "=== $(date '+%F %T') all stages done"
 touch results/.plan/ALL_DONE
