@@ -6,8 +6,15 @@ set -uo pipefail
 cd "$(dirname "$0")/.."
 set -a; . ./.env; set +a
 PY=.venv/bin/python
-mkdir -p results/.plan var/log
+mkdir -p results/.plan var/log var/run
 LOG=var/log/plan.log
+if [ -f results/.plan/ALL_DONE ]; then echo "all stages already done"; exit 0; fi
+# защита от двойного запуска: живой процесс из pid-файла = выходим
+if [ -f var/run/plan.pid ] && kill -0 "$(cat var/run/plan.pid)" 2>/dev/null; then
+  echo "run_plan already running (pid $(cat var/run/plan.pid))"; exit 0
+fi
+echo $$ > var/run/plan.pid
+trap 'rm -f var/run/plan.pid' EXIT
 exec >>"$LOG" 2>&1
 echo "=== $(date '+%F %T') run_plan start"
 

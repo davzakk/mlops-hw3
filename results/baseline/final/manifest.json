@@ -1,0 +1,22 @@
+{
+  "run_id": "final",
+  "config": "baseline",
+  "app": {
+    "app": "ok",
+    "config": "baseline-1",
+    "config_hash": "7baa3e10ca3b",
+    "code": "c5a6909",
+    "postgres": "ok",
+    "vector_store": {
+      "status": "ok",
+      "active_chunks": 22
+    },
+    "domain": "ok"
+  },
+  "cases": [
+    "data/cases_eval.jsonl",
+    "eval/cases_custom.jsonl"
+  ],
+  "attempts": 2,
+  "started": "2026-12-04T06:35:51"
+}
