@@ -1,0 +1,9 @@
++      0ms POST /v1/conversations/{cid}/messages (3462ms) UNSET 
+  +      1ms fastapi.dependencies (1ms) UNSET 
+  +      2ms fastapi.endpoint (5ms) UNSET 
+    +      8ms agent.request (3453ms) UNSET status=completed event:response.first_text{'ttft_ms': 3324}
+      +      8ms history.load (3ms) UNSET 
+      +     11ms memory.recall (1925ms) UNSET 
+      +   1937ms rag.search (33ms) UNSET 
+      +   1974ms llm.call (1477ms) UNSET step=1 attempts=1 ttft_ms=1293 prompt=1447 completion=87 cost_usd=0.00026925 tools_offered=True
+      +   3452ms request.persist (9ms) UNSET 

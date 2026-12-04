@@ -8,6 +8,7 @@ import json
 import re
 from functools import lru_cache
 
+from nimbus.agent import CITE_RE
 from nimbus.config import ROOT
 
 MARKER_RE = re.compile(r"\b[A-Z]+(?:-[A-Z0-9]+)+\b")
@@ -111,6 +112,8 @@ def check_attempt(case, rec, judge=None):
                 retrieval["access"] += 1
         got_ids = {d for d, _ in got}
         cited = {c.split(":")[0] for c in (((s.get("server") or {}).get("meta") or {}).get("citations") or [])}
+        # ссылки разбираются и из текста ответа тем же выражением, что в приложении (старые прогоны - до исправления)
+        cited |= {d for d, _ in CITE_RE.findall(s.get("answer") or "")}
         for src in spec.get("expected_sources", []):
             retrieval["expected"] += 1
             retrieval["hit"] += src in got_ids

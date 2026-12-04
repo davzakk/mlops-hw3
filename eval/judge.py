@@ -20,7 +20,9 @@ from nimbus.config import database_url
 JUDGE_MODEL = os.environ.get("JUDGE_MODEL", "qwen/qwen3.8-27b")
 # версия = подсказка + модель; смена модели требует переоценки всех попыток
 JUDGE_VERSION = f"judge-v2:{JUDGE_MODEL}"
-JUDGE_PRICE = (0.15, 0.60)  # USD за 1M входных/выходных токенов, как у агента
+# USD за 1M входных/выходных токенов, groq.com/pricing и страницы моделей console.groq.com, проверено 2026-12-04
+PRICES = {"openai/gpt-oss-120b": (0.15, 0.60), "qwen/qwen3.8-27b": (0.80, 4.00)}
+JUDGE_PRICE = PRICES.get(JUDGE_MODEL, (0.0, 0.0))
 
 PROMPT = """Ты проверяешь ответ агента поддержки вымышленного сервиса NimbusDesk. Оценивай только по предоставленным данным.
 

@@ -13,6 +13,48 @@ from eval.summarize import summarize
 from nimbus.config import ROOT
 
 
+class StoredJudge:
+    """Возвращает уже сохранённые вердикты судьи: пересчёт правил без новых вызовов модели."""
+
+    def __init__(self, judged):
+        self.by_step = {j["step"]: j for j in judged}
+
+    def evaluate(self, case, step, spec, effects):
+        v = {k: x for k, x in self.by_step[step["i"]].items() if k != "step"}
+        return v
+
+
+def load_cases(out_dir):
+    manifest = json.loads((Path(out_dir) / "manifest.json").read_text())
+    cases = {}
+    for p in manifest["cases"]:
+        for line in (ROOT / p).read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                c = json.loads(line)
+                cases[c["case_id"]] = c
+    return cases
+
+
+def recheck(out_dir):
+    """Пересчитать правиловые проверки оценённых попыток (после исправления проверок), вердикты судьи те же."""
+    out_dir = Path(out_dir)
+    cases = load_cases(out_dir)
+    path = out_dir / "attempts.jsonl"
+    rows = [json.loads(x) for x in path.read_text(encoding="utf-8").splitlines() if x.strip()]
+    changed = 0
+    for r in rows:
+        if not r.get("judged"):
+            continue
+        new = check_attempt(cases[r["case_id"]], r, StoredJudge(r["checks"]["judge"]))
+        if new["failed"] != r["checks"]["failed"]:
+            changed += 1
+            print("recheck", r["case_id"], r["attempt"], r["checks"]["failed"], "->", new["failed"], flush=True)
+        r["checks"] = new
+    path.write_text("".join(json.dumps(x, ensure_ascii=False, default=str) + "\n" for x in rows))
+    summarize(out_dir)
+    return changed
+
+
 def main(out_dir):
     out_dir = Path(out_dir)
     manifest = json.loads((out_dir / "manifest.json").read_text())
@@ -48,4 +90,8 @@ def main(out_dir):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    if sys.argv[1] == "--recheck":
+        for d in sys.argv[2:]:
+            recheck(d)
+    else:
+        main(sys.argv[1])

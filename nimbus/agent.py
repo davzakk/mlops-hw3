@@ -11,7 +11,8 @@ from nimbus.llm import LLMError, PartialOutputError, estimate_tokens
 from nimbus.tools import TOOL_SCHEMAS, ToolRunner
 from nimbus.tracing import redact, tracer
 
-CITE_RE = re.compile(r"\[([a-z_]+) v(\d+)\]")
+# модель иногда ставит пробелы внутри скобок: [ sso v1 ]
+CITE_RE = re.compile(r"\[\s*([a-z_]+)\s+v(\d+)\s*\]")
 
 
 class LimitReached(Exception):

@@ -1,0 +1,8 @@
++      0ms POST /v1/conversations/{cid}/messages (371ms) UNSET 
+  +      4ms fastapi.dependencies (6ms) UNSET 
+  +     11ms fastapi.endpoint (46ms) UNSET 
+    +     59ms agent.request (311ms) UNSET status=cancelled event:response.first_text{'ttft_ms': 65}
+      +     59ms history.load (1ms) UNSET 
+      +     61ms memory.recall (54ms) UNSET 
+      +    115ms rag.search (9ms) UNSET 
+      +    124ms llm.call (243ms) UNSET step=1 tools_offered=True

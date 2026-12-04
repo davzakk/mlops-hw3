@@ -1,0 +1,13 @@
++      0ms POST /v1/conversations/{cid}/messages (2157ms) UNSET 
+  +      0ms fastapi.dependencies (2ms) UNSET 
+  +      3ms fastapi.endpoint (6ms) UNSET 
+    +     12ms agent.request (2145ms) UNSET status=completed event:response.first_text{'ttft_ms': 2000}
+      +     12ms history.load (3ms) UNSET 
+      +     15ms memory.recall (102ms) UNSET 
+      +    118ms rag.search (7ms) UNSET 
+      +    125ms llm.call (1021ms) UNSET step=1 attempts=1 ttft_ms=965 prompt=1363 completion=34 cost_usd=0.00022485 tools_offered=True
+      +   1147ms tool.get_account (17ms) UNSET status=ok
+      +   1164ms llm.call (525ms) UNSET step=2 attempts=1 ttft_ms=469 prompt=1436 completion=30 cost_usd=0.0002334 tools_offered=True
+      +   1689ms tool.get_service_status (12ms) UNSET status=ok
+      +   1702ms llm.call (448ms) UNSET step=3 attempts=1 ttft_ms=309 prompt=1510 completion=41 cost_usd=0.0002511 tools_offered=True
+      +   2150ms request.persist (6ms) UNSET 

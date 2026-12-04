@@ -1,0 +1,15 @@
++      0ms POST /v1/conversations/{cid}/messages (66ms) UNSET 
+  +      1ms fastapi.dependencies (1ms) UNSET 
+  +      1ms fastapi.endpoint (3ms) UNSET 
+    +      4ms agent.request (61ms) ERROR status=limit reason=max_llm_calls
+      +      4ms history.load (1ms) UNSET 
+      +      5ms memory.recall (39ms) UNSET 
+      +     44ms rag.search (5ms) UNSET 
+      +     50ms llm.call (0ms) UNSET step=1 attempts=1 ttft_ms=0 prompt=2067 completion=0 cost_usd=0.00031005 tools_offered=True
+      +     50ms tool.get_service_status (8ms) UNSET status=ok
+      +     59ms llm.call (0ms) UNSET step=2 attempts=1 ttft_ms=0 prompt=2156 completion=0 cost_usd=0.0003234 tools_offered=True
+      +     59ms tool.get_service_status (3ms) UNSET status=ok
+      +     62ms llm.call (0ms) UNSET step=3 attempts=1 ttft_ms=0 prompt=2247 completion=0 cost_usd=0.00033705 tools_offered=True
+      +     62ms tool.get_service_status (2ms) UNSET status=ok
+      +     64ms llm.call (0ms) UNSET step=4 attempts=1 ttft_ms=0 prompt=2354 completion=0 cost_usd=0.0003531 tools_offered=False
+      +     64ms request.persist (1ms) UNSET 

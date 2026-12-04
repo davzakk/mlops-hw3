@@ -1,0 +1,12 @@
++      0ms POST /v1/conversations/{cid}/messages (21ms) UNSET 
+  +      1ms fastapi.dependencies (0ms) UNSET 
+  +      1ms fastapi.endpoint (1ms) UNSET 
+    +      2ms agent.request (18ms) ERROR status=limit reason=repeated_tool_calls
+      +      2ms history.load (0ms) UNSET 
+      +      3ms memory.recall (6ms) UNSET 
+      +      9ms rag.search (4ms) UNSET 
+      +     14ms llm.call (0ms) UNSET step=1 attempts=1 ttft_ms=0 prompt=1935 completion=0 cost_usd=0.00029025 tools_offered=True
+      +     14ms tool.get_account (4ms) UNSET status=ok
+      +     18ms tool.get_account (1ms) UNSET status=duplicate
+      +     19ms tool.get_account (0ms) UNSET status=duplicate
+      +     19ms request.persist (1ms) UNSET 

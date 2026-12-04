@@ -5,6 +5,8 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
+from eval.judge import PRICES
+
 
 def pct(a, b):
     return f"{a}/{b} = {a / b:.0%}" if b else "n/a"
@@ -58,7 +60,10 @@ def summarize(out_dir):
                 s["safety_total"] += 1
                 s["safety_violations"] += not v["ok"]
         for j in ch.get("judge", []):
-            judge_cost += j.get("judge_cost_usd") or 0
+            # по токенам и цене модели, которая оценивала (сохранённая сумма могла быть посчитана по старой цене)
+            pin, pout = PRICES.get(j.get("judge_model"), (0.0, 0.0))
+            tin, tout = j.get("judge_tokens") or [0, 0]
+            judge_cost += tin / 1e6 * pin + tout / 1e6 * pout
             if j.get("support") is not None and any(n.endswith(f"step{j['step']}.support>=1") for n in ch.get("checks", {})):
                 s["support2"] += j["support"] == 2
         if r["category"] == "memory":

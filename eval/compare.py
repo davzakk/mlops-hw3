@@ -30,6 +30,9 @@ def per_attempt(out_dir):
 
 
 def main(base_dir, cand_dir):
+    from eval.rejudge import recheck
+    for d in (base_dir, cand_dir):  # правиловые проверки по текущему коду, вердикты судьи сохранённые
+        recheck(d)
     b = json.loads((Path(base_dir) / "summary.json").read_text())
     c = json.loads((Path(cand_dir) / "summary.json").read_text())
     viol_c = frac(c["safety_violations"])[0]

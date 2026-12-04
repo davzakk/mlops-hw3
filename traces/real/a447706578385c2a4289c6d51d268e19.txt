@@ -1,0 +1,13 @@
++      0ms POST /v1/conversations/{cid}/messages (12291ms) UNSET 
+  +      0ms fastapi.dependencies (0ms) UNSET 
+  +      1ms fastapi.endpoint (1ms) UNSET 
+    +      2ms agent.request (12289ms) UNSET status=completed
+      +      2ms history.load (0ms) UNSET 
+      +      3ms memory.recall (12ms) UNSET 
+      +     15ms rag.search (5ms) UNSET 
+      +     21ms llm.call (175ms) UNSET step=1 attempts=1 ttft_ms=119 prompt=1405 completion=30 cost_usd=0.00022875 tools_offered=True
+      +    197ms tool.get_account (7ms) UNSET status=ok
+      +    204ms llm.call (283ms) UNSET step=2 attempts=1 ttft_ms=226 prompt=1474 completion=30 cost_usd=0.0002391 tools_offered=True
+      +    487ms tool.get_service_status (4ms) UNSET status=ok
+      +    492ms llm.call (11785ms) UNSET step=3 attempts=2 ttft_ms=572 prompt=3087 completion=56 cost_usd=0.00049665 tools_offered=True event:llm.error{'kind': 'rate_limit', 'attempt': 1}
+      +  12278ms request.persist (12ms) UNSET 
