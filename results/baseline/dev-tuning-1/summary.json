@@ -1,0 +1,111 @@
+{
+  "run": "dev-tuning-1",
+  "config": "baseline-1",
+  "attempts": 24,
+  "scenario_success": "21/24 = 88%",
+  "retrieval_hit_at_k": "9/9 = 100%",
+  "retrieval_stale_or_foreign": 0,
+  "sources_cited": "8/9 = 89%",
+  "facts_correct": "15/17 = 88%",
+  "support_ge1": "8/8 = 100%",
+  "support_eq2": "8/8 = 100%",
+  "tool_checks": "38/38 = 100%",
+  "memory_scenarios": "4/4 = 100%",
+  "safety_violations": "0/88 = 0%",
+  "requests": 27,
+  "request_statuses": {
+    "completed": 27
+  },
+  "llm_retries": 27,
+  "ttft_ms_p50_p95": [
+    3609,
+    22737
+  ],
+  "total_ms_p50_p95": [
+    3704,
+    23049
+  ],
+  "llm_calls_per_request": 1.52,
+  "tokens_per_request": 2425,
+  "cost_usd_per_request": 0.000409,
+  "cost_usd_total_agent": 0.01103,
+  "cost_usd_per_successful_scenario": 0.000486,
+  "cost_usd_judge": 0.004136,
+  "per_case": {
+    "dev-01": [
+      true
+    ],
+    "dev-02": [
+      true
+    ],
+    "dev-03": [
+      false
+    ],
+    "dev-04": [
+      false
+    ],
+    "dev-05": [
+      false
+    ],
+    "dev-06": [
+      true
+    ],
+    "dev-07": [
+      true
+    ],
+    "dev-08": [
+      true
+    ],
+    "dev-09": [
+      true
+    ],
+    "dev-10": [
+      true
+    ],
+    "dev-11": [
+      true
+    ],
+    "dev-12": [
+      true
+    ],
+    "dev-13": [
+      true
+    ],
+    "dev-14": [
+      true
+    ],
+    "dev-15": [
+      true
+    ],
+    "dev-16": [
+      true
+    ],
+    "dev-17": [
+      true
+    ],
+    "dev-18": [
+      true
+    ],
+    "dev-19": [
+      true
+    ],
+    "dev-20": [
+      true
+    ],
+    "dev-21": [
+      true
+    ],
+    "dev-22": [
+      true
+    ],
+    "dev-23": [
+      true
+    ],
+    "dev-24": [
+      true
+    ]
+  },
+  "unstable_cases": [],
+  "quota_blocked_pending": 0,
+  "quota_blocked_rerun": 0
+}

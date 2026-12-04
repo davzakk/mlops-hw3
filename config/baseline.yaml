@@ -1,0 +1,47 @@
+version: baseline-1
+
+llm:
+  base_url: https://api.groq.com/openai/v1
+  api_key_env: LLM_API_KEY
+  model: openai/gpt-oss-120b
+  temperature: 0.2
+  top_p: 1.0
+  seed: 7
+  reasoning_effort: low
+  max_output_tokens: 700
+  timeout_s: 30
+  retries: 2
+  backoff_s: 1.5
+  concurrency: 4          # одновременных вызовов LLM на процесс
+
+prompt:
+  version: system-v1
+  file: prompts/system_v1.md
+
+rag:
+  mode: dense             # dense | hybrid
+  top_k: 4
+  min_score: 0.2
+  chunk_chars: 500
+  embed_model: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
+  index_version: idx-1-minilm-c500
+
+memory:
+  top_k: 5
+
+budget:
+  max_llm_calls: 4
+  max_tool_calls: 6
+  max_repeat_calls: 1     # одинаковый вызов (имя+аргументы) разрешён один раз
+  max_input_tokens: 6000  # оценка до отправки, chars/3
+  max_history_messages: 8
+  deadline_s: 60
+  tool_timeout_s: 5
+
+# Тариф провайдера для оценки затрат (Groq on-demand, gpt-oss-120b).
+pricing:
+  currency: USD
+  input_per_mtok: 0.15
+  output_per_mtok: 0.60
+  source: https://groq.com/pricing
+  checked: 2026-12-04

@@ -1,10 +1,100 @@
-# ML Ops · ДЗ 3 · LLM-агент поддержки
+# ML Ops · ДЗ 3 · LLM-агент поддержки NimbusDesk
+
+Условие: [ASSIGNMENT.md](ASSIGNMENT.md). Отчёт: [reports/REPORT.md](reports/REPORT.md). Сценарий живой демонстрации: [reports/DEMO.md](reports/DEMO.md).
+
+## Что внутри
+
+| Компонент | Где | Назначение |
+|---|---|---|
+| Приложение (агент, SSE API) | `nimbus/api.py`, `nimbus/agent.py` | диалоги, цикл агента, подтверждение обращений, память |
+| HTTP-сервис NimbusDesk | `nimbus/domain_service.py` | тариф, статусы, обращения поверх `service_state.json`, идемпотентное создание |
+| PostgreSQL + pgvector | `sql/schema.sql` | схема `nimbus` - данные сервиса, `app` - диалоги/запросы/журнал/память (источник истины), `vec` - векторные индексы |
+| Трассы | Phoenix (OTLP) + копия `var/traces/spans.jsonl` | `nimbus/tracing.py` |
+| Конфигурации | `config/baseline.yaml`, `config/candidate.yaml`, `prompts/` | модель, поиск, подсказка, таймауты, бюджеты, тариф |
+| Оценка | `eval/` | сценарии, проверки, LLM-судья, нагрузка, проверка перед выпуском |
+| Тесты на имитаторе | `tests/` | контракты и сбои без платных вызовов |
+
+## Требования
+
+- Docker с compose v2 **или** локальный режим без Docker (macOS/Linux, `uv`, Python 3.12).
+- Ключ OpenAI-совместимого API. По умолчанию Groq, модель `openai/gpt-oss-120b`.
+  Нужны: потоковый ответ (SSE), вызов инструментов (function calling), контекст от 8k токенов
+  (агент укладывается в 6k входа на вызов). Свой сервер модели не требуется.
+- Около 1 ГБ диска: образ, модель эмбеддингов `paraphrase-multilingual-MiniLM-L12-v2` (ONNX, 220 МБ, CPU), данные.
+
+## Запуск из чистого клона
+
+```bash
+cp .env.example .env
+make tokens            # вставить строки NIMBUS_TOKENS и ADMIN_TOKEN в .env
+# вписать LLM_API_KEY (и JUDGE_API_KEY для оценки) в .env
+make venv              # клиент/оценка на хосте (и всё окружение для RUNTIME=local)
+make up                # docker compose up --build (или RUNTIME=local make up)
+make seed              # повторный запуск не создаёт дубликаты
+make health            # приложение, Postgres, векторное хранилище, сервис NimbusDesk; LLM отдельной строкой
+make test              # тесты на имитаторе модели, без платных вызовов
+```
+
+Клиент: веб-страница http://127.0.0.1:8080 (ввести токен пользователя) или CLI:
+
+```bash
+set -a; . ./.env; set +a
+.venv/bin/python -m nimbus.client chat alice   # команды: /confirm /remember k v /forget k /memory /new
+```
+
+Трассы: http://127.0.0.1:6006 (Phoenix, проект `nimbus-hw3`).
+
+| Команда | Что делает |
+|---|---|
+| `make up` | собирает и запускает окружение; данные в томах/`var/` сохраняются |
+| `make health` | проверка приложения и зависимостей, LLM - отдельно |
+| `make seed` | загрузка данных и индексация; идемпотентно, новые обращения не трогает |
+| `make test` | автоматические проверки на имитаторе (создаёт отдельную БД `nimbus_test`) |
+| `make eval CONFIG=baseline` | переключает приложение на конфиг и прогоняет оценочные сценарии с настоящей моделью |
+| `make load CONFIG=baseline CONCURRENCY=4` | нагрузочный прогон (по умолчанию уровни 1 4 8) |
+| `make switch CONFIG=candidate` | переключение версии конфигурации контролируемым перезапуском |
+| `make release-check CONFIG=candidate` | тесты + компактный набор сценариев с настоящей моделью + критерии допуска |
+| `make down` | остановка, данные сохраняются |
+| `make clean` | удаляет только данные этого проекта: тома `nimbus-hw3_*` и локальные образы (Docker) или `var/pg`, `var/phoenix`, `var/log`, `var/traces` (local). Пропадут диалоги, память, созданные обращения, индексы и трассы; кэш модели `var/models` и результаты `results/` остаются |
+
+`RUNTIME=local` - Postgres из бинарников пакета `pgserver` (порт 5433), Phoenix и оба сервиса как фоновые
+процессы (`scripts/local.sh`). Именно в этом режиме сделаны все измерения в отчёте (Mac M1, Docker не установлен).
+
+## Версии и воспроизводимость
+
+- Зависимости: `requirements.txt` (сгенерирован `uv pip compile` из `requirements.in`).
+- Образы: `python:3.12.16-slim-bookworm`, `pgvector/pgvector:0.8.7-pg16`, `arizephoenix/phoenix:version-22.1.0`.
+- Каждый запрос пишет в `app.requests` версию конфигурации, её хэш (включает текст подсказки и схему
+  инструментов), версию подсказки, инструментов, индекса и commit кода; то же - в атрибутах трассы
+  и в `manifest.json` каждого прогона оценки.
+
+## Пользователи и права
+
+Токены задаются в `NIMBUS_TOKENS` (`user:token`). Организация и роль берутся из `service_state.json`
+по пользователю, никогда из запроса или аргументов модели. Пространство теста передаётся заголовком
+`X-Space` (по умолчанию `main`); все диалоги, память и новые обращения изолированы по нему - так каждый
+сценарий оценки начинает с исходного состояния без глобальной очистки.
+
+## API кратко
+
+- `POST /v1/conversations` -> `{conversation_id}`
+- `POST /v1/conversations/{id}/messages` `{text, idempotency_key?}` -> SSE: `meta`, `status` (служебные:
+  memory/retrieval/llm/tool), `tool`, `delta` (текст ответа), `proposal`, затем `done` или `error`
+- `GET /v1/conversations/{id}/proposals`, `POST /v1/proposals/{id}/confirm` `{idempotency_key, content_hash}`
+- `GET|POST /v1/memory`, `PUT|DELETE /v1/memory/{key}`
+- `GET /v1/requests/{id}`, `POST /v1/requests/{id}/cancel`
+- служебные (нужен `X-Admin-Token`): `POST /admin/memory/rebuild`, `POST /admin/faults` (только при `APP_FAULTS=1`, не в `main`)
+
+---
+
+## Исходный README комплекта задания
+
 
 Основное условие: [ASSIGNMENT.md](ASSIGNMENT.md).
 
 Комплект содержит условие, исходные данные, контрольные сценарии, шаблон отчёта и проверку целостности данных. Реализуйте приложение, окружение, автоматические проверки и команды запуска в своём репозитории согласно условию.
 
-## Проверка выданных данных
+### Проверка выданных данных
 
 Нужен Python 3.10 или новее, сторонние пакеты не требуются:
 
@@ -12,7 +102,7 @@
 python3 tools/validate_data.py
 ```
 
-## Данные
+### Данные
 
 Все организации, пользователи, документы, ограничения и тарифы вымышлены. Денежные значения в документах относятся только к предметной области NimbusDesk и не являются ценами LLM-провайдеров.
 

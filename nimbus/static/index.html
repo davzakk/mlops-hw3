@@ -1,0 +1,25 @@
+<!doctype html><meta charset="utf-8"><title>NimbusDesk support</title>
+<style>body{font:15px sans-serif;max-width:760px;margin:2em auto}#log{white-space:pre-wrap;border:1px solid #ccc;padding:1em;min-height:300px}.s{color:#888}</style>
+<p>Токен: <input id=tok size=30> <button onclick=newConv()>новый диалог</button> <span id=cid></span></p>
+<div id=log></div>
+<p><input id=msg size=70> <button onclick=send()>отправить</button></p>
+<script>
+let conv=null;
+const H=()=>({'Authorization':'Bearer '+tok.value,'Content-Type':'application/json'});
+async function newConv(){const r=await fetch('/v1/conversations',{method:'POST',headers:H()});conv=(await r.json()).conversation_id;cid.textContent=conv}
+function add(t,c){const s=document.createElement('span');if(c)s.className=c;s.textContent=t;log.appendChild(s);return s}
+async function send(){
+  if(!conv)await newConv();
+  add('\n> '+msg.value+'\n');
+  const r=await fetch(`/v1/conversations/${conv}/messages`,{method:'POST',headers:H(),body:JSON.stringify({text:msg.value})});
+  msg.value='';const rd=r.body.getReader();const dec=new TextDecoder();let buf='';
+  while(true){const {value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});
+    let i;while((i=buf.indexOf('\n\n'))>=0){const blk=buf.slice(0,i);buf=buf.slice(i+2);
+      const ev=blk.match(/^event: (.*)$/m)[1];const data=JSON.parse(blk.match(/^data: (.*)$/m)[1]);
+      if(ev==='delta')add(data.text);else if(ev==='proposal'){add('\n[предложение '+data.proposal_id+']','s');
+        const b=document.createElement('button');b.textContent='подтвердить';b.onclick=()=>confirmP(data);log.appendChild(b)}
+      else add(' ['+ev+' '+JSON.stringify(data)+']','s')}}
+}
+async function confirmP(p){const r=await fetch(`/v1/proposals/${p.proposal_id}/confirm`,{method:'POST',headers:H(),
+  body:JSON.stringify({idempotency_key:crypto.randomUUID(),content_hash:p.content_hash})});add('\n'+JSON.stringify(await r.json())+'\n','s')}
+</script>

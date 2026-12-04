@@ -1,0 +1,66 @@
+# Профиль по умолчанию: модель через внешний OpenAI-совместимый API (LLM_API_KEY из .env).
+# Данные хранятся в именованных томах nimbus-hw3_*; make down их сохраняет, make clean удаляет.
+name: nimbus-hw3
+
+x-app-env: &app-env
+  DATABASE_URL: postgresql://nimbus:${POSTGRES_PASSWORD:-nimbus}@postgres:5432/nimbus
+  NIMBUS_TOKENS: ${NIMBUS_TOKENS}
+  ADMIN_TOKEN: ${ADMIN_TOKEN}
+  NIMBUS_FAULTS: ${NIMBUS_FAULTS:-0}
+  APP_FAULTS: ${APP_FAULTS:-0}
+
+services:
+  postgres:
+    image: pgvector/pgvector:0.8.7-pg16
+    environment:
+      POSTGRES_USER: nimbus
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-nimbus}
+      POSTGRES_DB: nimbus
+    ports: ["127.0.0.1:5433:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nimbus -d nimbus"]
+      interval: 2s
+      retries: 30
+
+  phoenix:
+    image: arizephoenix/phoenix:version-22.1.0
+    environment:
+      PHOENIX_WORKING_DIR: /mnt/data
+    ports: ["127.0.0.1:6006:6006"]
+    volumes: [phoenix:/mnt/data]
+
+  domain:
+    build: .
+    command: uvicorn nimbus.domain_service:app --host 0.0.0.0 --port 8081
+    environment: *app-env
+    ports: ["127.0.0.1:8081:8081"]
+    depends_on:
+      postgres: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import httpx; httpx.get('http://localhost:8081/health').raise_for_status()"]
+      interval: 3s
+      retries: 20
+
+  app:
+    build:
+      context: .
+      args: {GIT_COMMIT: "${GIT_COMMIT:-unknown}"}
+    command: uvicorn nimbus.main:app --host 0.0.0.0 --port 8080 --timeout-graceful-shutdown 5
+    environment:
+      <<: *app-env
+      AGENT_CONFIG: ${AGENT_CONFIG:-baseline}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      DOMAIN_URL: http://domain:8081
+      OTLP_ENDPOINT: http://phoenix:6006/v1/traces
+      TRACE_FILE: /srv/var/traces/spans.jsonl
+    ports: ["127.0.0.1:8080:8080"]
+    volumes: [traces:/srv/var/traces]
+    depends_on:
+      postgres: {condition: service_healthy}
+      domain: {condition: service_healthy}
+
+volumes:
+  pgdata:
+  phoenix:
+  traces:

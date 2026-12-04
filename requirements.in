@@ -1,0 +1,15 @@
+fastapi
+uvicorn[standard]
+httpx
+psycopg[binary,pool]
+pgvector
+openai
+fastembed
+pydantic
+pyyaml
+opentelemetry-sdk
+opentelemetry-exporter-otlp-proto-http
+python-dotenv
+numpy
+pytest
+pytest-asyncio
