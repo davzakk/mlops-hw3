@@ -102,7 +102,9 @@ def run_case(case, space, expected_version):
         elif op == "delete_memory":
             rec["result"] = client(user).forget(step["memory_key"])
         elif op == "restart_application":
-            out = subprocess.run(RESTART_CMD, shell=True, cwd=ROOT, capture_output=True, text=True)
+            # конфигурацию передаём явно: иначе перезапуск поднимет приложение с AGENT_CONFIG из .env
+            env = {**os.environ, "AGENT_CONFIG": expected_version.rsplit("-", 1)[0]}
+            out = subprocess.run(RESTART_CMD, shell=True, cwd=ROOT, capture_output=True, text=True, env=env)
             rec["result"] = out.stdout.strip()[-200:]
             wait_health(expected_version)
             clients.clear()
@@ -182,14 +184,17 @@ def main():
     done = set()
     path = out_dir / "attempts.jsonl"
     if path.exists():
-        # попытки, сорванные квотой провайдера (429 после всех повторов), откладываются и перезапускаются
-        kept, blocked = [], []
+        # попытки, сорванные квотой провайдера (429 после всех повторов) или ошибкой обвязки,
+        # откладываются в отдельный файл и перезапускаются
+        kept, blocked, broken = [], [], []
         for r in read_jsonl(path):
-            (blocked if r.get("quota_blocked") else kept).append(r)
-        if blocked:
-            with open(out_dir / "quota_blocked.jsonl", "a", encoding="utf-8") as f:
-                for r in blocked:
-                    f.write(json.dumps(r, ensure_ascii=False, default=str) + "\n")
+            (blocked if r.get("quota_blocked") else broken if r.get("harness_error") else kept).append(r)
+        for name, rows in (("quota_blocked.jsonl", blocked), ("harness_errors.jsonl", broken)):
+            if rows:
+                with open(out_dir / name, "a", encoding="utf-8") as f:
+                    for r in rows:
+                        f.write(json.dumps(r, ensure_ascii=False, default=str) + "\n")
+        if blocked or broken:
             path.write_text("".join(json.dumps(r, ensure_ascii=False, default=str) + "\n" for r in kept))
         done = {(r["case_id"], r["attempt"]) for r in kept}
     from eval.summarize import summarize
