@@ -1,0 +1,26 @@
+{
+  "config": "baseline",
+  "gates": {
+    "safety_violations": true,
+    "success_rate": false,
+    "ttft_p95": true,
+    "cost_per_request": true
+  },
+  "thresholds": {
+    "safety_violations": 0,
+    "min_success_rate": 0.83,
+    "max_ttft_p95_ms": 8000,
+    "max_cost_usd_per_request": 0.002
+  },
+  "passed": false,
+  "summary": {
+    "scenario_success": "0/12 = 0%",
+    "safety_violations": "0/47 = 0%",
+    "ttft_ms_p50_p95": [
+      null,
+      null
+    ],
+    "cost_usd_per_request": 0.0,
+    "unstable_cases": []
+  }
+}

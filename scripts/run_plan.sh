@@ -19,6 +19,10 @@ exec >>"$LOG" 2>&1
 echo "=== $(date '+%F %T') run_plan start"
 
 scripts/local.sh up >/dev/null || { echo "stack failed"; exit 1; }
+# провайдер должен отвечать (сеть есть, Mac не в полусне), иначе этапы с моделью ждут следующего запуска
+if ! curl -s --max-time 20 "127.0.0.1:8080/health?llm=true" | $PY -c 'import json,sys;sys.exit(json.load(sys.stdin).get("llm",{}).get("status")!="ok")'; then
+  echo "$(date '+%F %T') LLM-провайдер недоступен, этапы отложены"; exit 0
+fi
 
 stage() {  # name, command...
   local name=$1; shift

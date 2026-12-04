@@ -15,6 +15,7 @@ import httpx
 import psycopg
 from psycopg.rows import dict_row
 
+from eval.run_eval import PROVIDER_DOWN
 from eval.summarize import quantile
 from nimbus.client import Client
 from nimbus.config import ROOT, database_url
@@ -96,9 +97,11 @@ def main():
             r["concurrency"] = level
         enrich(lr)
         daily = [r for r in lr if (r.get("server") or {}).get("reason") == "llm_rate_limit_daily"]
-        if daily:
-            # суточная квота кончилась посреди уровня: измерение недействительно, перезапуск позже
-            print(f"daily quota exhausted at level {level}; partial data kept in {out}", flush=True)
+        down = [r for r in lr if ((r.get("server") or {}).get("reason") or "").startswith(PROVIDER_DOWN)]
+        if daily or len(down) > len(lr) / 2:
+            # суточная квота кончилась или провайдер недоступен (сеть, таймауты): измерение недействительно
+            print(f"provider unavailable at level {level} (daily={len(daily)}, down={len(down)}/{len(lr)});"
+                  f" partial data kept in {out}", flush=True)
             with open(out / "aborted_daily_quota.jsonl", "w", encoding="utf-8") as f:
                 for r in rows + lr:
                     f.write(json.dumps(r, ensure_ascii=False, default=str) + "\n")

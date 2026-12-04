@@ -65,6 +65,9 @@ def main():
     log["answer_v2"] = ask(q)
     if not args.keep:
         asyncio.run(drop())
+    if not log["answer_v1"] or not log["answer_v2"]:
+        print("нет ответа модели (квота или сеть), повторный запуск позже", flush=True)
+        raise SystemExit(75)
     out = ROOT / "results" / "doc_update_demo.json"
     out.write_text(json.dumps(log, ensure_ascii=False, indent=2, default=str))
     print(json.dumps(log, ensure_ascii=False, indent=2, default=str))

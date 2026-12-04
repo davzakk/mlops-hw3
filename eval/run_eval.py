@@ -28,6 +28,7 @@ from nimbus.config import ROOT, database_url
 APP = os.environ.get("APP_URL", "http://127.0.0.1:8080")
 DOMAIN = os.environ.get("DOMAIN_URL", "http://127.0.0.1:8081")
 RESTART_CMD = os.environ.get("RESTART_CMD", "scripts/local.sh restart-app")
+PROVIDER_DOWN = ("llm_rate_limit", "llm_timeout", "llm_connection", "llm_server")
 
 
 def read_jsonl(path):
@@ -215,7 +216,8 @@ def main():
                    "config_hash": health["config_hash"], "category": case.get("category"),
                    "wall_ms": int((time.monotonic() - t0) * 1000), "steps": steps, "state": state, "harness_error": error}
             rec["checks"] = check_attempt(case, rec, judge) if not error else {"success": False}
-            rec["quota_blocked"] = any(((st.get("server") or {}).get("reason") or "").startswith("llm_rate_limit")
+            # квота или недоступность провайдера (сеть, таймаут, 5xx) - попытка не про агента, перезапуск позже
+            rec["quota_blocked"] = any(((st.get("server") or {}).get("reason") or "").startswith(PROVIDER_DOWN)
                                       for st in steps)
             with open(path, "a", encoding="utf-8") as f:
                 f.write(json.dumps(rec, ensure_ascii=False, default=str) + "\n")

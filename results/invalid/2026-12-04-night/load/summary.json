@@ -1,0 +1,99 @@
+{
+  "run": "20261204-223131",
+  "app": {
+    "app": "ok",
+    "config": "baseline-1",
+    "config_hash": "7baa3e10ca3b",
+    "code": "715de3f",
+    "postgres": "ok",
+    "vector_store": {
+      "status": "ok",
+      "active_chunks": 22
+    },
+    "domain": "ok"
+  },
+  "mix": [
+    [
+      "alice",
+      "Можно загрузить файл 800 МиБ на Team?"
+    ],
+    [
+      "boris",
+      "Сколько версий файла хранит Business?"
+    ],
+    [
+      "alice",
+      "Какой у моей организации сейчас тариф?"
+    ],
+    [
+      "anton",
+      "Нужен ли пароль для публичной ссылки?"
+    ],
+    [
+      "boris",
+      "Сейчас вход в нашей организации работает?"
+    ],
+    [
+      "alice",
+      "Через сколько повторять запрос после 429 с Retry-After: 5?"
+    ]
+  ],
+  "n_per_level": 20,
+  "warmup": 3,
+  "levels": {
+    "1": {
+      "requests": 20,
+      "success": 0,
+      "errors": 20,
+      "statuses": {
+        "failed": 20
+      },
+      "ttft_ms_p50": null,
+      "ttft_ms_p95": null,
+      "total_ms_p50": 60024,
+      "total_ms_p95": 60058,
+      "throughput_rps": 0.017,
+      "llm_retries": 20,
+      "requests_with_retries": 20,
+      "tokens_per_request": 0,
+      "cost_usd_total": 0.0,
+      "wall_s": 1200.9
+    },
+    "4": {
+      "requests": 20,
+      "success": 0,
+      "errors": 20,
+      "statuses": {
+        "failed": 20
+      },
+      "ttft_ms_p50": null,
+      "ttft_ms_p95": null,
+      "total_ms_p50": 60041,
+      "total_ms_p95": 60053,
+      "throughput_rps": 0.067,
+      "llm_retries": 20,
+      "requests_with_retries": 20,
+      "tokens_per_request": 0,
+      "cost_usd_total": 0.0,
+      "wall_s": 300.3
+    },
+    "8": {
+      "requests": 20,
+      "success": 0,
+      "errors": 20,
+      "statuses": {
+        "failed": 20
+      },
+      "ttft_ms_p50": null,
+      "ttft_ms_p95": null,
+      "total_ms_p50": 60051,
+      "total_ms_p95": 60062,
+      "throughput_rps": 0.111,
+      "llm_retries": 12,
+      "requests_with_retries": 12,
+      "tokens_per_request": 0,
+      "cost_usd_total": 0.0,
+      "wall_s": 180.2
+    }
+  }
+}

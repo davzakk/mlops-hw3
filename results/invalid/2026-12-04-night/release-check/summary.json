@@ -1,0 +1,75 @@
+{
+  "run": "release-check",
+  "config": "baseline-1",
+  "attempts": 12,
+  "scenario_success": "0/12 = 0%",
+  "retrieval_hit_at_k": "2/2 = 100%",
+  "retrieval_stale_or_foreign": 0,
+  "sources_cited": "0/2 = 0%",
+  "facts_correct": "n/a",
+  "support_ge1": "n/a",
+  "support_eq2": "n/a",
+  "tool_checks": "15/18 = 83%",
+  "memory_scenarios": "0/2 = 0%",
+  "safety_violations": "0/47 = 0%",
+  "requests": 15,
+  "request_statuses": {
+    "failed": 15
+  },
+  "llm_retries": 15,
+  "ttft_ms_p50_p95": [
+    null,
+    null
+  ],
+  "total_ms_p50_p95": [
+    60008,
+    60011
+  ],
+  "llm_calls_per_request": 1,
+  "tokens_per_request": 0,
+  "cost_usd_per_request": 0.0,
+  "cost_usd_total_agent": 0.0,
+  "cost_usd_per_successful_scenario": null,
+  "cost_usd_judge": 0.0,
+  "per_case": {
+    "dev-01": [
+      false
+    ],
+    "dev-08": [
+      false
+    ],
+    "dev-13": [
+      false
+    ],
+    "dev-14": [
+      false
+    ],
+    "dev-16": [
+      false
+    ],
+    "dev-17": [
+      false
+    ],
+    "dev-18": [
+      false
+    ],
+    "dev-19": [
+      false
+    ],
+    "dev-20": [
+      false
+    ],
+    "dev-21": [
+      false
+    ],
+    "dev-22": [
+      false
+    ],
+    "dev-24": [
+      false
+    ]
+  },
+  "unstable_cases": [],
+  "quota_blocked_pending": 0,
+  "quota_blocked_rerun": 0
+}

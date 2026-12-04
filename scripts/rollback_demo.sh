@@ -16,6 +16,8 @@ from nimbus.client import Client
 c = Client("alice", "rollback-demo")
 cid = c.new_conversation()
 r = c.send(cid, "Сколько дней хранится корзина на Team?")
+if r["status"] != "completed":
+    raise SystemExit(75)  # модель недоступна: демонстрация не засчитывается
 print(cid)
 EOF
 )
@@ -29,6 +31,8 @@ from nimbus.client import Client
 c = Client("alice", "rollback-demo")
 r = c.send(os.environ["CID"], "А на Business?")
 print("   вторая реплика в том же диалоге:", r["status"])
+if r["status"] != "completed":
+    raise SystemExit(75)
 EOF
 
 AGENT_CONFIG=baseline scripts/local.sh restart-app >/dev/null

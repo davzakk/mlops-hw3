@@ -1,0 +1,8 @@
+1. приложение: baseline-1 7baa3e10ca3b
+   диалог 24893e58-7782-47be-8ab8-b2efde6b3fca, первая реплика на baseline
+2. переключено: candidate-1 a799f5024844
+   вторая реплика в том же диалоге: failed
+3. откат: baseline-1 7baa3e10ca3b
+   после отката в диалоге 0 сообщений (ожидается 4)
+   запрос: 23:19:50 baseline-1 7baa3e10ca3b failed
+   запрос: 23:20:53 candidate-1 a799f5024844 failed
