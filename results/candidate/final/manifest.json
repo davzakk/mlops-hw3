@@ -1,0 +1,22 @@
+{
+  "run_id": "final",
+  "config": "candidate",
+  "app": {
+    "app": "ok",
+    "config": "candidate-1",
+    "config_hash": "a799f5024844",
+    "code": "7263e7c",
+    "postgres": "ok",
+    "vector_store": {
+      "status": "ok",
+      "active_chunks": 22
+    },
+    "domain": "ok"
+  },
+  "cases": [
+    "data/cases_eval.jsonl",
+    "eval/cases_custom.jsonl"
+  ],
+  "attempts": 2,
+  "started": "2026-12-04T14:17:21"
+}

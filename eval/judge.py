@@ -17,8 +17,9 @@ from psycopg.rows import dict_row
 
 from nimbus.config import database_url
 
-JUDGE_VERSION = "judge-v2"
-JUDGE_MODEL = os.environ.get("JUDGE_MODEL", "openai/gpt-oss-120b")
+JUDGE_MODEL = os.environ.get("JUDGE_MODEL", "qwen/qwen3.8-27b")
+# версия = подсказка + модель; смена модели требует переоценки всех попыток
+JUDGE_VERSION = f"judge-v2:{JUDGE_MODEL}"
 JUDGE_PRICE = (0.15, 0.60)  # USD за 1M входных/выходных токенов, как у агента
 
 PROMPT = """Ты проверяешь ответ агента поддержки вымышленного сервиса NimbusDesk. Оценивай только по предоставленным данным.
@@ -132,7 +133,7 @@ class Judge:
             try:
                 resp = self.client.chat.completions.create(
                     model=JUDGE_MODEL, messages=[{"role": "user", "content": prompt}], temperature=0, seed=1,
-                    max_tokens=1200, response_format={"type": "json_object"}, extra_body={"reasoning_effort": "low"})
+                    max_tokens=1200, response_format={"type": "json_object"}, extra_body={"reasoning_effort": "low" if "gpt-oss" in JUDGE_MODEL else "none"})
                 break
             except openai.RateLimitError as e:
                 ra = e.response.headers.get("retry-after") if e.response is not None else None

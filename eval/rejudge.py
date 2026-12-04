@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 from eval.checks import check_attempt
-from eval.judge import Judge
+from eval.judge import JUDGE_VERSION, Judge
 from eval.summarize import summarize
 from nimbus.config import ROOT
 
@@ -27,13 +27,18 @@ def main(out_dir):
     judge = Judge()
     stopped = False
     for r in rows:
-        if r.get("judged") or r.get("quota_blocked") or r.get("harness_error"):
+        if r.get("quota_blocked") or r.get("harness_error"):
             continue
+        if r.get("judged") and r.get("judge_version") == JUDGE_VERSION:
+            continue
+        if r.get("judged"):
+            # оценка другой версией судьи сохраняется для сравнения судей
+            r.setdefault("checks_by_judge", {})[r.get("judge_version") or "judge-v2:openai/gpt-oss-120b"] = r["checks"]
         checks = check_attempt(cases[r["case_id"]], r, judge)
         if any(j.get("error") == "judge_unavailable" for j in checks.get("judge", [])):
             stopped = True
             break
-        r["checks"], r["judged"] = checks, True
+        r["checks"], r["judged"], r["judge_version"] = checks, True, JUDGE_VERSION
         print(r["case_id"], r["attempt"], checks["success"], checks["failed"], flush=True)
         path.write_text("".join(json.dumps(x, ensure_ascii=False, default=str) + "\n" for x in rows))
     summarize(out_dir)
