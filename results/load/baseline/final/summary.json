@@ -1,0 +1,63 @@
+{
+  "app": {
+    "app": "ok",
+    "config": "baseline-1",
+    "config_hash": "7baa3e10ca3b",
+    "code": "715de3f",
+    "postgres": "ok",
+    "vector_store": {
+      "status": "ok",
+      "active_chunks": 22
+    },
+    "domain": "ok"
+  },
+  "mix": [
+    [
+      "alice",
+      "Можно загрузить файл 800 МиБ на Team?"
+    ],
+    [
+      "boris",
+      "Сколько версий файла хранит Business?"
+    ],
+    [
+      "alice",
+      "Какой у моей организации сейчас тариф?"
+    ],
+    [
+      "anton",
+      "Нужен ли пароль для публичной ссылки?"
+    ],
+    [
+      "boris",
+      "Сейчас вход в нашей организации работает?"
+    ],
+    [
+      "alice",
+      "Через сколько повторять запрос после 429 с Retry-After: 5?"
+    ]
+  ],
+  "n_per_level": 20,
+  "warmup": 3,
+  "levels": {
+    "1": {
+      "run": "20261205-015616",
+      "requests": 20,
+      "success": 20,
+      "errors": 0,
+      "statuses": {
+        "completed": 20
+      },
+      "ttft_ms_p50": 11345,
+      "ttft_ms_p95": 31068,
+      "total_ms_p50": 11541,
+      "total_ms_p95": 31213,
+      "throughput_rps": 0.077,
+      "llm_retries": 29,
+      "requests_with_retries": 18,
+      "tokens_per_request": 2157,
+      "cost_usd_total": 0.007175,
+      "wall_s": 258.7
+    }
+  }
+}

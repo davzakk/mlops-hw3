@@ -15,7 +15,6 @@ import httpx
 import psycopg
 from psycopg.rows import dict_row
 
-from eval.run_eval import PROVIDER_DOWN
 from eval.summarize import quantile
 from nimbus.client import Client
 from nimbus.config import ROOT, database_url
@@ -101,7 +100,9 @@ def main():
                 r["concurrency"], r["run"], r["wall_s"] = level, run, round(wall, 1)
             enrich(lr)
             daily = [r for r in lr if (r.get("server") or {}).get("reason") == "llm_rate_limit_daily"]
-            down = [r for r in lr if ((r.get("server") or {}).get("reason") or "").startswith(PROVIDER_DOWN)]
+            # 429 минутного лимита под параллельной нагрузкой - это и есть результат замера (ошибка в статистике);
+            # недействительным уровень делают только суточная квота и недоступность провайдера (сеть, таймауты, 5xx)
+            down = [r for r in lr if (r.get("server") or {}).get("reason") in ("llm_timeout", "llm_connection", "llm_server")]
             if daily or len(down) > len(lr) / 2:
                 # суточная квота кончилась или провайдер недоступен (сеть, таймауты): измерение недействительно
                 print(f"provider unavailable at level {level} (daily={len(daily)}, down={len(down)}/{len(lr)})", flush=True)
