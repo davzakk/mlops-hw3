@@ -4,7 +4,7 @@
 
 ## 1. Запуск и воспроизведение
 
-- Автор: _заполнить_. Commit: _заполнить после итогового коммита_ (записывается в `manifest.json` каждого прогона и в `/health`).
+- Автор: Захаров Давид. Commit: версия кода каждого прогона записана в поле `code` в `manifest.json` / `summary.json` и отдаётся в `/health`.
 - Оборудование: Apple M1, 8 ГБ, macOS 27.2. Docker не установлен, поэтому все измерения сделаны в режиме
   `RUNTIME=local` (`scripts/local.sh`): PostgreSQL 16.2 + pgvector 0.6.2 из бинарников `pgserver`,
   сервис домена, приложение и Phoenix как отдельные процессы. `docker-compose.yml` и `Dockerfile`
