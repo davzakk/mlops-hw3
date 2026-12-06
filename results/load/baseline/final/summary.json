@@ -3,7 +3,7 @@
     "app": "ok",
     "config": "baseline-1",
     "config_hash": "7baa3e10ca3b",
-    "code": "0b031cf",
+    "code": "d2be72e",
     "postgres": "ok",
     "vector_store": {
       "status": "ok",
@@ -37,67 +37,76 @@
       "Через сколько повторять запрос после 429 с Retry-After: 5?"
     ]
   ],
-  "n_per_level": 20,
+  "n_per_level": 30,
   "warmup": 3,
   "levels": {
     "1": {
-      "run": "20261205-015616",
-      "requests": 20,
-      "success": 20,
+      "runs": [
+        "20261205-015616",
+        "20261207-001408"
+      ],
+      "requests": 30,
+      "success": 30,
       "errors": 0,
       "statuses": {
-        "completed": 20
+        "completed": 30
       },
-      "ttft_ms_p50": 11345,
-      "ttft_ms_p95": 31068,
-      "total_ms_p50": 11541,
-      "total_ms_p95": 31213,
-      "throughput_rps": 0.077,
-      "llm_retries": 29,
-      "requests_with_retries": 18,
-      "tokens_per_request": 2157,
-      "cost_usd_total": 0.007175,
-      "wall_s": 258.7
+      "ttft_ms_p50": 11103,
+      "ttft_ms_p95": 32223,
+      "total_ms_p50": 11273,
+      "total_ms_p95": 32377,
+      "throughput_rps": 0.085,
+      "llm_retries": 41,
+      "requests_with_retries": 26,
+      "tokens_per_request": 2228,
+      "cost_usd_total": 0.011084,
+      "wall_s": 351.9
     },
     "4": {
-      "run": "20261206-233510",
-      "requests": 20,
-      "success": 6,
-      "errors": 14,
+      "runs": [
+        "20261206-233510",
+        "20261207-001408"
+      ],
+      "requests": 30,
+      "success": 11,
+      "errors": 19,
       "statuses": {
-        "failed": 14,
-        "completed": 6
+        "completed": 11,
+        "failed": 19
       },
-      "ttft_ms_p50": 11162,
-      "ttft_ms_p95": 37100,
-      "total_ms_p50": 21562,
-      "total_ms_p95": 45791,
-      "throughput_rps": 0.171,
-      "llm_retries": 41,
-      "requests_with_retries": 19,
-      "tokens_per_request": 881,
-      "cost_usd_total": 0.002915,
-      "wall_s": 116.8
+      "ttft_ms_p50": 11074,
+      "ttft_ms_p95": 35950,
+      "total_ms_p50": 19022,
+      "total_ms_p95": 39868,
+      "throughput_rps": 0.186,
+      "llm_retries": 60,
+      "requests_with_retries": 29,
+      "tokens_per_request": 933,
+      "cost_usd_total": 0.004656,
+      "wall_s": 161.4
     },
     "8": {
-      "run": "20261206-233510",
-      "requests": 20,
-      "success": 9,
-      "errors": 11,
+      "runs": [
+        "20261206-233510",
+        "20261207-001408"
+      ],
+      "requests": 30,
+      "success": 14,
+      "errors": 16,
       "statuses": {
-        "failed": 11,
-        "completed": 9
+        "completed": 14,
+        "failed": 16
       },
-      "ttft_ms_p50": 23630,
-      "ttft_ms_p95": 35275,
-      "total_ms_p50": 34287,
-      "total_ms_p95": 46731,
-      "throughput_rps": 0.214,
-      "llm_retries": 33,
-      "requests_with_retries": 18,
-      "tokens_per_request": 814,
-      "cost_usd_total": 0.002739,
-      "wall_s": 93.5
+      "ttft_ms_p50": 23528,
+      "ttft_ms_p95": 45504,
+      "total_ms_p50": 28560,
+      "total_ms_p95": 51651,
+      "throughput_rps": 0.204,
+      "llm_retries": 55,
+      "requests_with_retries": 28,
+      "tokens_per_request": 1082,
+      "cost_usd_total": 0.005367,
+      "wall_s": 147.4
     }
   }
 }

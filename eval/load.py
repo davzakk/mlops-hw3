@@ -1,4 +1,4 @@
-"""Нагрузочный прогон: python -m eval.load --config baseline --levels 1 4 8 --n 20
+"""Нагрузочный прогон: python -m eval.load --config baseline --levels 1 4 8 --n 30
 
 Фиксированная смесь запросов (MIX), одинаковые ограничения вывода (из конфигурации приложения).
 Перед уровнями - отдельный прогрев (warmup=true в записях, в статистику не входит).
@@ -54,6 +54,15 @@ def enrich(rows):
         r["server"] = srv.get(r["request_id"])
 
 
+def read_level(path):
+    return [json.loads(x) for x in open(path, encoding="utf-8")] if path.exists() else []
+
+
+def total_wall(rows):
+    # уровень может быть набран в несколько запусков (добор до --n): время суммируется по запускам
+    return sum({r["run"]: r["wall_s"] for r in rows}.values())
+
+
 def level_stats(rows, wall):
     ok = [r for r in rows if r["status"] == "completed"]
     srv = [r["server"] for r in rows if r.get("server")]
@@ -77,16 +86,17 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", default="baseline")
     ap.add_argument("--levels", type=int, nargs="+", default=[1, 4, 8])
-    ap.add_argument("--n", type=int, default=20)
+    ap.add_argument("--n", type=int, default=30)
     ap.add_argument("--warmup", type=int, default=3)
     ap.add_argument("--run-id", default="final")
     args = ap.parse_args()
     health = httpx.get(f"{Client('alice').base}/health", timeout=5).json()
-    # уровни возобновляемые: готовый уровень лежит в level_<n>.jsonl и повторно не гоняется
+    # уровни возобновляемые: level_<n>.jsonl дописывается, пока в нём меньше --n запросов
     # (бесплатная квота не вмещает все уровни за один запуск)
     out = ROOT / "results" / "load" / args.config / args.run_id
     out.mkdir(parents=True, exist_ok=True)
-    todo = [lv for lv in args.levels if not (out / f"level_{lv}.jsonl").exists()]
+    have = {lv: len(read_level(out / f"level_{lv}.jsonl")) for lv in args.levels}
+    todo = [lv for lv in args.levels if have[lv] < args.n]
     if todo:
         run = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
         space = f"load-{run}"
@@ -94,7 +104,7 @@ def main():
         for level in todo:
             t0 = time.time()
             with ThreadPoolExecutor(level) as ex:
-                lr = list(ex.map(lambda i: one(i, space, False), range(args.n)))
+                lr = list(ex.map(lambda i: one(i, space, False), range(have[level], args.n)))
             wall = time.time() - t0
             for r in lr:
                 r["concurrency"], r["run"], r["wall_s"] = level, run, round(wall, 1)
@@ -110,14 +120,15 @@ def main():
                     for r in warm + lr:
                         f.write(json.dumps(r, ensure_ascii=False, default=str) + "\n")
                 raise SystemExit(75)
-            with open(out / f"level_{level}.jsonl", "w", encoding="utf-8") as f:
+            with open(out / f"level_{level}.jsonl", "a", encoding="utf-8") as f:
                 for r in lr:
                     f.write(json.dumps(r, ensure_ascii=False, default=str) + "\n")
             print(level, json.dumps(level_stats(lr, wall), ensure_ascii=False), flush=True)
     summary = {"app": health, "mix": MIX, "n_per_level": args.n, "warmup": args.warmup, "levels": {}}
     for level in args.levels:
-        lr = [json.loads(x) for x in open(out / f"level_{level}.jsonl", encoding="utf-8")]
-        summary["levels"][level] = {"run": lr[0].get("run"), **level_stats(lr, lr[0]["wall_s"])}
+        lr = read_level(out / f"level_{level}.jsonl")
+        runs = sorted({r["run"] for r in lr})
+        summary["levels"][level] = {"runs": runs, **level_stats(lr, total_wall(lr))}
     (out / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2, default=str))
     print(out)
 
