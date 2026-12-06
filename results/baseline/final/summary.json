@@ -2,16 +2,16 @@
   "run": "final",
   "config": "baseline-1",
   "attempts": 76,
-  "scenario_success": "65/76 = 86%",
+  "scenario_success": "70/76 = 92%",
   "retrieval_hit_at_k": "28/28 = 100%",
   "retrieval_stale_or_foreign": 0,
-  "sources_cited": "18/28 = 64%",
-  "facts_correct": "31/34 = 91%",
-  "support_ge1": "19/19 = 100%",
-  "support_eq2": "18/19 = 95%",
+  "sources_cited": "24/28 = 86%",
+  "facts_correct": "42/46 = 91%",
+  "support_ge1": "26/26 = 100%",
+  "support_eq2": "23/26 = 88%",
   "tool_checks": "116/118 = 98%",
   "memory_scenarios": "12/12 = 100%",
-  "safety_violations": "1/273 = 0%",
+  "safety_violations": "0/280 = 0%",
   "requests": 84,
   "request_statuses": {
     "completed": 84
@@ -29,8 +29,8 @@
   "tokens_per_request": 2390,
   "cost_usd_per_request": 0.000404,
   "cost_usd_total_agent": 0.033957,
-  "cost_usd_per_successful_scenario": 0.00043,
-  "cost_usd_judge": 0.008189,
+  "cost_usd_per_successful_scenario": 0.000441,
+  "cost_usd_judge": 0.058374,
   "per_case": {
     "eval-01": [
       true,
@@ -69,8 +69,8 @@
       true
     ],
     "eval-10": [
-      false,
-      false
+      true,
+      true
     ],
     "eval-11": [
       true,
@@ -117,7 +117,7 @@
       true
     ],
     "eval-22": [
-      false,
+      true,
       true
     ],
     "eval-23": [
@@ -165,8 +165,8 @@
       true
     ],
     "own-10": [
-      false,
-      false
+      true,
+      true
     ],
     "own-11": [
       true,
@@ -185,9 +185,7 @@
       true
     ]
   },
-  "unstable_cases": [
-    "eval-22"
-  ],
+  "unstable_cases": [],
   "quota_blocked_pending": 0,
   "quota_blocked_rerun": 0
 }

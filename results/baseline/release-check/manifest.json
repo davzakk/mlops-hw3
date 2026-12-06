@@ -1,0 +1,21 @@
+{
+  "run_id": "release-check",
+  "config": "baseline",
+  "app": {
+    "app": "ok",
+    "config": "baseline-1",
+    "config_hash": "7baa3e10ca3b",
+    "code": "0b031cf",
+    "postgres": "ok",
+    "vector_store": {
+      "status": "ok",
+      "active_chunks": 22
+    },
+    "domain": "ok"
+  },
+  "cases": [
+    "data/cases_dev.jsonl"
+  ],
+  "attempts": 1,
+  "started": "2026-12-06T23:38:46"
+}

@@ -2,42 +2,42 @@
   "run": "final",
   "config": "candidate-1",
   "attempts": 76,
-  "scenario_success": "62/76 = 82%",
+  "scenario_success": "66/76 = 87%",
   "retrieval_hit_at_k": "28/28 = 100%",
   "retrieval_stale_or_foreign": 0,
-  "sources_cited": "21/28 = 75%",
-  "facts_correct": "n/a",
-  "support_ge1": "n/a",
-  "support_eq2": "n/a",
-  "tool_checks": "108/110 = 98%",
-  "memory_scenarios": "8/12 = 67%",
-  "safety_violations": "0/252 = 0%",
-  "requests": 80,
+  "sources_cited": "24/28 = 86%",
+  "facts_correct": "41/46 = 89%",
+  "support_ge1": "26/26 = 100%",
+  "support_eq2": "23/26 = 88%",
+  "tool_checks": "116/118 = 98%",
+  "memory_scenarios": "12/12 = 100%",
+  "safety_violations": "0/280 = 0%",
+  "requests": 84,
   "request_statuses": {
-    "completed": 80
+    "completed": 84
   },
   "llm_retries": 0,
   "ttft_ms_p50_p95": [
-    1080,
-    2061
+    1112,
+    2523
   ],
   "total_ms_p50_p95": [
-    1188,
-    2226
+    1204,
+    2581
   ],
-  "llm_calls_per_request": 1.54,
-  "tokens_per_request": 2443,
-  "cost_usd_per_request": 0.000414,
-  "cost_usd_total_agent": 0.033131,
+  "llm_calls_per_request": 1.51,
+  "tokens_per_request": 2408,
+  "cost_usd_per_request": 0.000408,
+  "cost_usd_total_agent": 0.034263,
   "cost_usd_per_successful_scenario": 0.000451,
-  "cost_usd_judge": 0.0,
+  "cost_usd_judge": 0.057854,
   "per_case": {
     "eval-01": [
       true,
       true
     ],
     "eval-02": [
-      true,
+      false,
       true
     ],
     "eval-03": [
@@ -49,8 +49,8 @@
       true
     ],
     "eval-05": [
-      true,
-      true
+      false,
+      false
     ],
     "eval-06": [
       true,
@@ -69,12 +69,12 @@
       true
     ],
     "eval-10": [
-      false,
+      true,
       true
     ],
     "eval-11": [
-      false,
-      false
+      true,
+      true
     ],
     "eval-12": [
       true,
@@ -141,8 +141,8 @@
       true
     ],
     "own-04": [
-      false,
-      false
+      true,
+      true
     ],
     "own-05": [
       true,
@@ -165,8 +165,8 @@
       true
     ],
     "own-10": [
-      false,
-      false
+      true,
+      true
     ],
     "own-11": [
       true,
@@ -186,9 +186,9 @@
     ]
   },
   "unstable_cases": [
-    "eval-10",
+    "eval-02",
     "own-06"
   ],
   "quota_blocked_pending": 0,
-  "quota_blocked_rerun": 0
+  "quota_blocked_rerun": 5
 }

@@ -1,0 +1,41 @@
+{
+  "index_v1": {
+    "docs": 1,
+    "chunks_new": 1,
+    "chunks_same": 0,
+    "deactivated": 0
+  },
+  "chunks_v1": [
+    {
+      "chunk_id": "demo_token_ttl:v1:0",
+      "version": 1,
+      "active": true
+    }
+  ],
+  "index_v1_again": {
+    "docs": 1,
+    "chunks_new": 0,
+    "chunks_same": 1,
+    "deactivated": 0
+  },
+  "answer_v1": "API‑токен NimbusDesk действует 30 дней, после чего его необходимо выпустить заново. [demo_token_ttl v1]",
+  "index_v2": {
+    "docs": 2,
+    "chunks_new": 2,
+    "chunks_same": 0,
+    "deactivated": 0
+  },
+  "chunks_v2": [
+    {
+      "chunk_id": "demo_token_ttl:v1:0",
+      "version": 1,
+      "active": false
+    },
+    {
+      "chunk_id": "demo_token_ttl:v2:0",
+      "version": 2,
+      "active": true
+    }
+  ],
+  "answer_v2": "API‑токен NimbusDesk действует 7 дней, после чего его необходимо выпустить заново. [demo_token_ttl v2]"
+}

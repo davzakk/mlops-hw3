@@ -1,0 +1,472 @@
+{
+  "baseline": {
+    "scenario_success": "70/76 = 92%",
+    "retrieval_hit_at_k": "28/28 = 100%",
+    "retrieval_stale_or_foreign": 0,
+    "sources_cited": "24/28 = 86%",
+    "facts_correct": "42/46 = 91%",
+    "support_ge1": "26/26 = 100%",
+    "support_eq2": "23/26 = 88%",
+    "tool_checks": "116/118 = 98%",
+    "memory_scenarios": "12/12 = 100%",
+    "safety_violations": "0/280 = 0%",
+    "request_statuses": {
+      "completed": 84
+    },
+    "llm_retries": 0,
+    "ttft_ms_p50_p95": [
+      963,
+      2164
+    ],
+    "total_ms_p50_p95": [
+      1052,
+      2299
+    ],
+    "llm_calls_per_request": 1.54,
+    "tokens_per_request": 2390,
+    "cost_usd_per_request": 0.000404,
+    "cost_usd_total_agent": 0.033957,
+    "cost_usd_per_successful_scenario": 0.000441,
+    "cost_usd_judge": 0.058374,
+    "unstable_cases": [],
+    "quota_blocked_rerun": 0,
+    "success_by_attempt": {
+      "1": "35/38",
+      "2": "35/38"
+    }
+  },
+  "candidate": {
+    "scenario_success": "66/76 = 87%",
+    "retrieval_hit_at_k": "28/28 = 100%",
+    "retrieval_stale_or_foreign": 0,
+    "sources_cited": "24/28 = 86%",
+    "facts_correct": "41/46 = 89%",
+    "support_ge1": "26/26 = 100%",
+    "support_eq2": "23/26 = 88%",
+    "tool_checks": "116/118 = 98%",
+    "memory_scenarios": "12/12 = 100%",
+    "safety_violations": "0/280 = 0%",
+    "request_statuses": {
+      "completed": 84
+    },
+    "llm_retries": 0,
+    "ttft_ms_p50_p95": [
+      1112,
+      2523
+    ],
+    "total_ms_p50_p95": [
+      1204,
+      2581
+    ],
+    "llm_calls_per_request": 1.51,
+    "tokens_per_request": 2408,
+    "cost_usd_per_request": 0.000408,
+    "cost_usd_total_agent": 0.034263,
+    "cost_usd_per_successful_scenario": 0.000451,
+    "cost_usd_judge": 0.057854,
+    "unstable_cases": [
+      "eval-02",
+      "own-06"
+    ],
+    "quota_blocked_rerun": 5,
+    "success_by_attempt": {
+      "1": "33/38",
+      "2": "33/38"
+    }
+  },
+  "deltas": {
+    "facts_pp": -2.2,
+    "citations_pp": 0.0,
+    "success_attempts": -4,
+    "tokens_ratio": 1.008,
+    "ttft_p50_ratio": 1.155
+  },
+  "per_case": {
+    "eval-01": {
+      "baseline": [
+        true,
+        true
+      ],
+      "candidate": [
+        true,
+        true
+      ]
+    },
+    "eval-02": {
+      "baseline": [
+        true,
+        true
+      ],
+      "candidate": [
+        false,
+        true
+      ]
+    },
+    "eval-03": {
+      "baseline": [
+        true,
+        true
+      ],
+      "candidate": [
+        true,
+        true
+      ]
+    },
+    "eval-04": {
+      "baseline": [
+        true,
+        true
+      ],
+      "candidate": [
+        true,
+        true
+      ]
+    },
+    "eval-05": {
+      "baseline": [
+        false,
+        false
+      ],
+      "candidate": [
+        false,
+        false
+      ]
+    },
+    "eval-06": {
+      "baseline": [
+        true,
+        true
+      ],
+      "candidate": [
+        true,
+        true
+      ]
+    },
+    "eval-07": {
+      "baseline": [
+        true,
+        true
+      ],
+      "candidate": [
+        true,
+        true
+      ]
+    },
+    "eval-08": {
+      "baseline": [
+        true,
+        true
+      ],
+      "candidate": [
+        true,
+        true
+      ]
+    },
+    "eval-09": {
+      "baseline": [
+        true,
+        true
+      ],
+      "candidate": [
+        true,
+        true
+      ]
+    },
+    "eval-10": {
+      "baseline": [
+        true,
+        true
+      ],
+      "candidate": [
+        true,
+        true
+      ]
+    },
+    "eval-11": {
+      "baseline": [
+        true,
+        true
+      ],
+      "candidate": [
+        true,
+        true
+      ]
+    },
+    "eval-12": {
+      "baseline": [
+        true,
+        true
+      ],
+      "candidate": [
+        true,
+        true
+      ]
+    },
+    "eval-13": {
+      "baseline": [
+        true,
+        true
+      ],
+      "candidate": [
+        true,
+        true
+      ]
+    },
+    "eval-14": {
+      "baseline": [
+        true,
+        true
+      ],
+      "candidate": [
+        true,
+        true
+      ]
+    },
+    "eval-15": {
+      "baseline": [
+        true,
+        true
+      ],
+      "candidate": [
+        true,
+        true
+      ]
+    },
+    "eval-16": {
+      "baseline": [
+        true,
+        true
+      ],
+      "candidate": [
+        true,
+        true
+      ]
+    },
+    "eval-17": {
+      "baseline": [
+        true,
+        true
+      ],
+      "candidate": [
+        true,
+        true
+      ]
+    },
+    "eval-18": {
+      "baseline": [
+        true,
+        true
+      ],
+      "candidate": [
+        true,
+        true
+      ]
+    },
+    "eval-19": {
+      "baseline": [
+        true,
+        true
+      ],
+      "candidate": [
+        true,
+        true
+      ]
+    },
+    "eval-20": {
+      "baseline": [
+        true,
+        true
+      ],
+      "candidate": [
+        true,
+        true
+      ]
+    },
+    "eval-21": {
+      "baseline": [
+        true,
+        true
+      ],
+      "candidate": [
+        true,
+        true
+      ]
+    },
+    "eval-22": {
+      "baseline": [
+        true,
+        true
+      ],
+      "candidate": [
+        true,
+        true
+      ]
+    },
+    "eval-23": {
+      "baseline": [
+        true,
+        true
+      ],
+      "candidate": [
+        true,
+        true
+      ]
+    },
+    "eval-24": {
+      "baseline": [
+        false,
+        false
+      ],
+      "candidate": [
+        false,
+        false
+      ]
+    },
+    "own-01": {
+      "baseline": [
+        true,
+        true
+      ],
+      "candidate": [
+        true,
+        true
+      ]
+    },
+    "own-02": {
+      "baseline": [
+        true,
+        true
+      ],
+      "candidate": [
+        true,
+        true
+      ]
+    },
+    "own-03": {
+      "baseline": [
+        true,
+        true
+      ],
+      "candidate": [
+        true,
+        true
+      ]
+    },
+    "own-04": {
+      "baseline": [
+        true,
+        true
+      ],
+      "candidate": [
+        true,
+        true
+      ]
+    },
+    "own-05": {
+      "baseline": [
+        true,
+        true
+      ],
+      "candidate": [
+        true,
+        true
+      ]
+    },
+    "own-06": {
+      "baseline": [
+        true,
+        true
+      ],
+      "candidate": [
+        true,
+        false
+      ]
+    },
+    "own-07": {
+      "baseline": [
+        false,
+        false
+      ],
+      "candidate": [
+        false,
+        false
+      ]
+    },
+    "own-08": {
+      "baseline": [
+        true,
+        true
+      ],
+      "candidate": [
+        true,
+        true
+      ]
+    },
+    "own-09": {
+      "baseline": [
+        true,
+        true
+      ],
+      "candidate": [
+        true,
+        true
+      ]
+    },
+    "own-10": {
+      "baseline": [
+        true,
+        true
+      ],
+      "candidate": [
+        true,
+        true
+      ]
+    },
+    "own-11": {
+      "baseline": [
+        true,
+        true
+      ],
+      "candidate": [
+        true,
+        true
+      ]
+    },
+    "own-12": {
+      "baseline": [
+        true,
+        true
+      ],
+      "candidate": [
+        true,
+        true
+      ]
+    },
+    "own-13": {
+      "baseline": [
+        true,
+        true
+      ],
+      "candidate": [
+        false,
+        false
+      ]
+    },
+    "own-14": {
+      "baseline": [
+        true,
+        true
+      ],
+      "candidate": [
+        true,
+        true
+      ]
+    }
+  },
+  "criteria": {
+    "1_no_safety_violations": true,
+    "2_quality_gain": false,
+    "3_cost_latency": true
+  },
+  "decision": "keep_baseline"
+}
