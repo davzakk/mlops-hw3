@@ -4,7 +4,7 @@
 
 ## 1. Запуск и воспроизведение
 
-- Автор: Захаров Давид. Commit: версия кода каждого прогона записана в поле `code` в `manifest.json` / `summary.json` и отдаётся в `/health`.
+- Автор: Захаров Давид. Commit: версия кода каждого прогона записана в поле `code` в `manifest.json` / `summary.json` и отдаётся в `/health`. Локальный репозиторий был в формате SHA-256, GitHub его не принимает, поэтому история перенесена в SHA-1; соответствие хешей — `results/commit_map.txt`.
 - Оборудование: Apple M1, 8 ГБ, macOS 27.2. Docker не установлен, поэтому все измерения сделаны в режиме
   `RUNTIME=local` (`scripts/local.sh`): PostgreSQL 16.2 + pgvector 0.6.2 из бинарников `pgserver`,
   сервис домена, приложение и Phoenix как отдельные процессы. `docker-compose.yml` и `Dockerfile`
