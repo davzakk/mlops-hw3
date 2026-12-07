@@ -24,6 +24,9 @@ RELEASE_GATES = {
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", default="baseline")
+    # пауза между сценариями: на бесплатном ключе 8k токенов в минуту, без неё замер задержки
+    # показывает ожидание квоты, а не работу агента (как в итоговых прогонах, --pause 15)
+    ap.add_argument("--pause", type=float, default=15)
     args = ap.parse_args()
     run_id = "release-check"
     out = ROOT / "results" / args.config / run_id
@@ -31,7 +34,7 @@ def main():
         for f in ("attempts.jsonl", "gate.json", "quota_blocked.jsonl"):
             (out / f).unlink(missing_ok=True)
     rc = subprocess.run([sys.executable, "-m", "eval.run_eval", "--config", args.config, "--cases", "data/cases_dev.jsonl",
-                         "--attempts", "1", "--run-id", run_id, "--only", *COMPACT], cwd=ROOT).returncode
+                         "--attempts", "1", "--run-id", run_id, "--pause", str(args.pause), "--only", *COMPACT], cwd=ROOT).returncode
     if rc:
         sys.exit(rc)  # 75 = квота, повторный запуск продолжит
     s = json.loads((out / "summary.json").read_text())

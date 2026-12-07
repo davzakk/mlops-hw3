@@ -39,7 +39,7 @@ def git_commit():
 
 
 def database_url():
-    return os.environ.get("DATABASE_URL", "postgresql://nimbus@127.0.0.1:5433/nimbus")
+    return os.environ.get("DATABASE_URL", "postgresql://nimbus:nimbus@127.0.0.1:5433/nimbus")
 
 
 def identities_from_env():

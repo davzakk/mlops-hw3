@@ -16,21 +16,21 @@
   "request_statuses": {
     "completed": 15
   },
-  "llm_retries": 23,
+  "llm_retries": 0,
   "ttft_ms_p50_p95": [
-    9433,
-    27754
+    1343,
+    2129
   ],
   "total_ms_p50_p95": [
-    9570,
-    27858
+    1355,
+    2299
   ],
   "llm_calls_per_request": 1.67,
-  "tokens_per_request": 2570,
-  "cost_usd_per_request": 0.000436,
-  "cost_usd_total_agent": 0.006542,
-  "cost_usd_per_successful_scenario": 0.000545,
-  "cost_usd_judge": 0.007124,
+  "tokens_per_request": 2560,
+  "cost_usd_per_request": 0.000433,
+  "cost_usd_total_agent": 0.006496,
+  "cost_usd_per_successful_scenario": 0.000541,
+  "cost_usd_judge": 0.007075,
   "per_case": {
     "dev-01": [
       true

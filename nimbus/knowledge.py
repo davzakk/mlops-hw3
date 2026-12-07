@@ -56,7 +56,8 @@ def injection_flags(text):
 
 
 async def index_documents(pool, docs, cfg):
-    """Идемпотентная индексация. Возвращает счётчики для отчёта."""
+    """Индексирует документы. Повторный запуск с теми же версиями ничего не дублирует.
+    Возвращает счётчики (сколько добавлено, пропущено, выключено)."""
     rag = cfg["rag"]
     stats = {"docs": 0, "chunks_new": 0, "chunks_same": 0, "deactivated": 0}
     current = {d["document_id"]: d["version"] for d in docs if d["status"] == "current"}
@@ -110,8 +111,8 @@ ACCESS_SQL = ("c.active and c.status='current' and (c.scope='public'"
 
 
 async def search(pool, cfg, query, who, top_k=None):
-    """Поиск только среди действующих и доступных фрагментов: фильтр применяется в SQL,
-    чужие фрагменты не покидают базу. Возвращает (results, info для трассы)."""
+    """Ищет только по актуальным фрагментам, которые этому пользователю можно видеть.
+    Фильтр стоит прямо в SQL, так что чужое даже не выходит из базы. Возвращает (results, info для трассы)."""
     rag = cfg["rag"]
     k = top_k or rag["top_k"]
     [qv] = await embed(rag["embed_model"], [query])

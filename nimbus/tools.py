@@ -88,7 +88,7 @@ def proposal_hash(content):
 
 
 class DomainClient:
-    """Клиент HTTP-сервиса. Токен пользователя передаётся как есть: права проверяет и сервис."""
+    """Клиент к сервису домена. Токен пользователя пробрасываем как есть, права сервис проверяет сам."""
 
     def __init__(self, base_url, transport=None, timeout=5.0):
         self.http = httpx.AsyncClient(base_url=base_url, transport=transport, timeout=timeout)
@@ -113,8 +113,10 @@ class ToolError(Exception):
 
 
 class ToolRunner:
-    """Выполняет вызовы модели. Контекст пользователя (who) задаётся доверенным кодом;
-    аргументы модели не могут его поменять: в схемах нет user_id/tenant_id, лишние поля отклоняются."""
+    """Исполняет вызовы инструментов, которые запросила модель.
+
+    who приходит из нашего кода, а не от модели. Подменить пользователя через аргументы не выйдет:
+    user_id/tenant_id в схемах просто нет, а лишние поля валидация отбрасывает."""
 
     def __init__(self, ctx, who, request_id, conversation_id):
         self.ctx, self.who = ctx, who
@@ -173,7 +175,8 @@ class ToolRunner:
         return {"proposal_id": str(pid), "status": "awaiting_confirmation", "content_hash": h, "content": content}
 
     async def call(self, step, name, raw_args, span=None):
-        """Возвращает (result_for_model, status). Ошибки превращаются в контролируемый ответ модели."""
+        """Возвращает (result_for_model, status). Исключения наружу не летят: любая ошибка
+        превращается в понятный модели ответ с полем error."""
         t0 = time.monotonic()
         args, info, status = None, None, "ok"
         try:

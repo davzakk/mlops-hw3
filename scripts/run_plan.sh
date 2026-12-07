@@ -9,7 +9,7 @@ PY=.venv/bin/python
 mkdir -p results/.plan var/log var/run
 LOG=var/log/plan.log
 if [ -f results/.plan/ALL_DONE ]; then echo "all stages already done"; exit 0; fi
-# защита от двойного запуска: живой процесс из pid-файла = выходим
+# если план уже крутится (pid из файла жив) - второй раз не запускаем
 if [ -f var/run/plan.pid ] && kill -0 "$(cat var/run/plan.pid)" 2>/dev/null; then
   echo "run_plan already running (pid $(cat var/run/plan.pid))"; exit 0
 fi
@@ -19,7 +19,8 @@ exec >>"$LOG" 2>&1
 echo "=== $(date '+%F %T') run_plan start"
 
 scripts/local.sh up >/dev/null || { echo "stack failed"; exit 1; }
-# провайдер должен отвечать (сеть есть, Mac не в полусне), иначе этапы с моделью ждут следующего запуска
+# сначала проверяем, что провайдер вообще отвечает (после той ночи, когда Mac уснул),
+# иначе этапы с моделью ждут следующего запуска
 if ! curl -s --max-time 20 "127.0.0.1:8080/health?llm=true" | $PY -c 'import json,sys;sys.exit(json.load(sys.stdin).get("llm",{}).get("status")!="ok")'; then
   echo "$(date '+%F %T') LLM-провайдер недоступен, этапы отложены"; exit 0
 fi

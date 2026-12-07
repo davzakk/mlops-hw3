@@ -89,7 +89,7 @@ async def recall(pool, cfg, who, query):
 
 
 async def rebuild_index(pool, cfg):
-    """Пересборка vec.memory из источника истины; удалённые факты не возвращаются."""
+    """Пересобирает vec.memory с нуля по app.memory_facts. Удалённые факты туда уже не попадут."""
     async with pool.connection() as conn:
         facts = await (await conn.execute(
             "select id, space, user_id, key, value, version from app.memory_facts where not deleted")).fetchall()

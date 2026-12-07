@@ -25,8 +25,8 @@ def cost_of(cfg, tin, tout):
 
 
 def fit_context(cfg, system, docs, mem, history, user_msg):
-    """Порядок урезания при переполнении: старая история -> память сверх 2 фактов -> нижние фрагменты.
-    Системная подсказка, текущий вопрос и первый фрагмент не урезаются."""
+    """Если не влезаем в бюджет, режем по очереди: старую историю, память (оставляем 2 факта),
+    фрагменты с конца. Системную подсказку, вопрос и первый фрагмент не трогаем никогда."""
     budget = cfg["budget"]["max_input_tokens"]
     dropped = {"history": 0, "memory": 0, "docs": 0}
     history = history[-cfg["budget"]["max_history_messages"]:]
@@ -62,7 +62,8 @@ class Accounting:
 
 
 async def run_request(ctx, who, conversation_id, request_id, text, emit):
-    """Цикл агента. emit(event, data) - выдача клиенту. Возвращает (status, reason, answer, meta)."""
+    """Основной цикл агента. emit(event, data) шлёт события клиенту.
+    Возвращает (status, reason, answer, meta)."""
     cfg = ctx.cfg
     b = cfg["budget"]
     t_start = time.monotonic()
@@ -117,7 +118,7 @@ async def run_request(ctx, who, conversation_id, request_id, text, emit):
                 try:
                     docs, rag_info = await search(ctx.pool, cfg, text, who)
                 except Exception as e:
-                    # векторное хранилище недоступно: отвечаем без документов и честно говорим об этом
+                    # векторка лежит - отвечаем без документов и предупреждаем пользователя
                     docs, rag_info = [], {"error": type(e).__name__, "detail": str(e)[:200]}
                     sp.set_status(Status(StatusCode.ERROR, "retrieval failed"))
                     await emit("status", {"stage": "retrieval", "degraded": True})

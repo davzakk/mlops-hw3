@@ -9,7 +9,7 @@
 | Приложение (агент, SSE API) | `nimbus/api.py`, `nimbus/agent.py` | диалоги, цикл агента, подтверждение обращений, память |
 | HTTP-сервис NimbusDesk | `nimbus/domain_service.py` | тариф, статусы, обращения поверх `service_state.json`, идемпотентное создание |
 | PostgreSQL + pgvector | `sql/schema.sql` | схема `nimbus` - данные сервиса, `app` - диалоги/запросы/журнал/память (источник истины), `vec` - векторные индексы |
-| Трассы | Phoenix (OTLP) + копия `var/traces/spans.jsonl` | `nimbus/tracing.py` |
+| Трассы | Phoenix (OTLP) + копия `var/traces/spans.jsonl` (снимок итоговых прогонов: `results/logs/spans.jsonl.gz`) | `nimbus/tracing.py` |
 | Конфигурации | `config/baseline.yaml`, `config/candidate.yaml`, `prompts/` | модель, поиск, подсказка, таймауты, бюджеты, тариф |
 | Оценка | `eval/` | сценарии, проверки, LLM-судья, нагрузка, проверка перед выпуском |
 | Тесты на имитаторе | `tests/` | контракты и сбои без платных вызовов |
@@ -58,7 +58,7 @@ set -a; . ./.env; set +a
 | `make clean` | удаляет только данные этого проекта: тома `nimbus-hw3_*` и локальные образы (Docker) или `var/pg`, `var/phoenix`, `var/log`, `var/traces` (local). Пропадут диалоги, память, созданные обращения, индексы и трассы; кэш модели `var/models` и результаты `results/` остаются |
 
 `RUNTIME=local` - Postgres из бинарников пакета `pgserver` (порт 5433), Phoenix и оба сервиса как фоновые
-процессы (`scripts/local.sh`). Именно в этом режиме сделаны все измерения в отчёте (Mac M1, Docker не установлен).
+процессы (`scripts/local.sh`). В этом режиме сделаны итоговые прогоны и нагрузка. Стенд на `docker compose` проверен отдельно (отчёт, раздел 1).
 
 ## Версии и воспроизводимость
 

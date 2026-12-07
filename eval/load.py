@@ -59,7 +59,7 @@ def read_level(path):
 
 
 def total_wall(rows):
-    # уровень может быть набран в несколько запусков (добор до --n): время суммируется по запускам
+    # уровень мог набираться в несколько заходов, поэтому время складываем по всем запускам
     return sum({r["run"]: r["wall_s"] for r in rows}.values())
 
 
@@ -91,8 +91,8 @@ def main():
     ap.add_argument("--run-id", default="final")
     args = ap.parse_args()
     health = httpx.get(f"{Client('alice').base}/health", timeout=5).json()
-    # уровни возобновляемые: level_<n>.jsonl дописывается, пока в нём меньше --n запросов
-    # (бесплатная квота не вмещает все уровни за один запуск)
+    # за один раз бесплатной квоты на все уровни не хватает, поэтому level_<n>.jsonl
+    # дописывается до --n запросов в следующих запусках
     out = ROOT / "results" / "load" / args.config / args.run_id
     out.mkdir(parents=True, exist_ok=True)
     have = {lv: len(read_level(out / f"level_{lv}.jsonl")) for lv in args.levels}
@@ -110,11 +110,11 @@ def main():
                 r["concurrency"], r["run"], r["wall_s"] = level, run, round(wall, 1)
             enrich(lr)
             daily = [r for r in lr if (r.get("server") or {}).get("reason") == "llm_rate_limit_daily"]
-            # 429 минутного лимита под параллельной нагрузкой - это и есть результат замера (ошибка в статистике);
-            # недействительным уровень делают только суточная квота и недоступность провайдера (сеть, таймауты, 5xx)
+            # минутные 429 под нагрузкой - это нормальный результат замера, считаем их ошибками.
+            # Выкидываем уровень только если кончилась суточная квота или провайдер лёг (сеть, таймауты, 5xx)
             down = [r for r in lr if (r.get("server") or {}).get("reason") in ("llm_timeout", "llm_connection", "llm_server")]
             if daily or len(down) > len(lr) / 2:
-                # суточная квота кончилась или провайдер недоступен (сеть, таймауты): измерение недействительно
+                # такой замер ничего не говорит о сервисе - откладываем в aborted_*
                 print(f"provider unavailable at level {level} (daily={len(daily)}, down={len(down)}/{len(lr)})", flush=True)
                 with open(out / f"aborted_{run}_level_{level}.jsonl", "w", encoding="utf-8") as f:
                     for r in warm + lr:

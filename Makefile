@@ -12,7 +12,7 @@ ifeq ($(RUNTIME),docker)
 RESTART_APP = AGENT_CONFIG=$(CONFIG) docker compose up -d --no-deps app && sleep 2
 SEED = docker compose run --rm --no-deps app python -m nimbus.seed
 TEST = docker compose run --rm --no-deps app python -m pytest -q
-export RESTART_CMD := docker compose restart app
+export RESTART_CMD := docker compose up -d --no-deps --wait app
 else
 RESTART_APP = AGENT_CONFIG=$(CONFIG) scripts/local.sh restart-app
 SEED = $(PY) -m nimbus.seed

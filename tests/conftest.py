@@ -8,7 +8,7 @@ import psycopg
 import pytest
 import pytest_asyncio
 
-BASE_DB = os.environ.get("DATABASE_URL", "postgresql://nimbus@127.0.0.1:5433/nimbus")
+BASE_DB = os.environ.get("DATABASE_URL", "postgresql://nimbus:nimbus@127.0.0.1:5433/nimbus")
 TEST_DB = BASE_DB.rsplit("/", 1)[0] + "/nimbus_test"
 os.environ["DATABASE_URL"] = TEST_DB
 os.environ["NIMBUS_TOKENS"] = "alice:tok-alice,anton:tok-anton,olga:tok-olga,boris:tok-boris"

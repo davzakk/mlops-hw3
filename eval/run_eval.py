@@ -185,8 +185,8 @@ def main():
     done = set()
     path = out_dir / "attempts.jsonl"
     if path.exists():
-        # попытки, сорванные квотой провайдера (429 после всех повторов) или ошибкой обвязки,
-        # откладываются в отдельный файл и перезапускаются
+        # попытки, которые сорвала квота (429 после всех повторов) или сломалась сама обвязка,
+        # не засчитываем: откладываем в сторону и прогоняем заново
         kept, blocked, broken = [], [], []
         for r in read_jsonl(path):
             (blocked if r.get("quota_blocked") else broken if r.get("harness_error") else kept).append(r)
@@ -216,7 +216,7 @@ def main():
                    "config_hash": health["config_hash"], "category": case.get("category"),
                    "wall_ms": int((time.monotonic() - t0) * 1000), "steps": steps, "state": state, "harness_error": error}
             rec["checks"] = check_attempt(case, rec, judge) if not error else {"success": False}
-            # квота или недоступность провайдера (сеть, таймаут, 5xx) - попытка не про агента, перезапуск позже
+            # упёрлись в квоту или провайдер не отвечает (сеть, таймаут, 5xx) - агент тут ни при чём, перезапустим позже
             rec["quota_blocked"] = any(((st.get("server") or {}).get("reason") or "").startswith(PROVIDER_DOWN)
                                       for st in steps)
             with open(path, "a", encoding="utf-8") as f:
