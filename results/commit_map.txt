@@ -1,19 +1,23 @@
 # Соответствие хешей коммитов: локальный репозиторий (SHA-256) -> GitHub (SHA-1)
 # поле code в manifest.json/summary.json/health записано в локальном формате
-bc7cb1a e4cf160
-930317c 9ba4b76
-b71f1b8 84ebfcf
-715de3f 908ac69
-407af43 19d7382
-68477ce 4c9dd10
-9eddcbe b32e7d4
-0b031cf b8768ef
-d2be72e a2857e2
-0c5c1b0 677dde2
-f560bc1 4b58af8
+# коммит, который добавляет этот файл, сам в карту не входит
 417f3a5 3debd2b
-761b6a4 3ce8f82
-c5a6909 5eaca27
-9b291a9 210b52c
-7263e7c 556f644
-a4a7cd5 3719558
+bc7cb1a e4cf160
+761b6a4 69049d5
+c5a6909 095b63c
+9b291a9 ab9e65a
+7263e7c 19e4de1
+a4a7cd5 f535b40
+930317c 3340030
+b71f1b8 cb6d29c
+715de3f 0da778a
+407af43 6405009
+68477ce 83a071b
+9eddcbe eb8b0cc
+0b031cf e421116
+d2be72e 1c1862c
+0c5c1b0 3d7a254
+f560bc1 f000f69
+71df4ee 1335fb6
+6502677 d2b90a2
+5bc4276 9d54fec
